@@ -237,6 +237,22 @@ html, body {
 .relay-locked { background: rgba(37, 130, 94, 0.85); border-color: #7bf0c1; color: #e6fff4; }
 .sync-pill { background: rgba(36, 22, 15, 0.82); border-color: rgba(184, 107, 67, 0.5); color: var(--cream-muted); }
 .sync-pill.sync-active { background: rgba(184, 107, 67, 0.88); border-color: var(--sunlight); color: #1f130b; box-shadow: 0 0 10px rgba(255, 213, 122, 0.55); }
+.emp-pill { background: rgba(20, 60, 66, 0.86); border-color: rgba(209, 169, 78, 0.4); color: var(--cream-muted); }
+.emp-pill.emp-warning { background: rgba(184, 107, 67, 0.85); border-color: #ffd57a; color: #1f130b; animation: emp-pulse 0.65s ease-in-out infinite alternate; }
+.emp-pill.emp-locked { background: rgba(156, 45, 53, 0.9); border-color: #ff9da5; color: #fff0f1; animation: emp-pulse 0.45s ease-in-out infinite alternate; }
+
+@keyframes emp-pulse {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+
+.brass-btn.emp-btn-locked {
+  border-color: #ff8f98 !important;
+  background: rgba(98, 26, 32, 0.78) !important;
+  color: #ffc5ca !important;
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
 
 .hud-stat {
   display: flex;

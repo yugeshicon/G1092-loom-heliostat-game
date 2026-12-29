@@ -374,6 +374,41 @@
         else sp.textContent = `${sy.dir > 0 ? '→' : '←'} ${sy.syncHits}`;
       }
 
+      // Live EMP pulse warning & disabled switch visual feedback
+      const empPill = $('hud-emp-pill');
+      const empOn = g.isEmpEnabled && g.isEmpEnabled();
+      if (empPill) {
+        empPill.classList.toggle('hidden', !empOn);
+        if (empOn && g.empState && LH.Simulation && LH.Simulation.EmpSystem) {
+          const es = g.empState;
+          empPill.classList.toggle('emp-warning', !!es.warning && es.lockRemaining <= 0);
+          empPill.classList.toggle('emp-locked', es.lockRemaining > 0);
+          if (es.lockRemaining > 0) {
+            const lbl = LH.Simulation.EmpSystem.getSwitchLabel(es.lockedSwitch);
+            empPill.textContent = `LOCK: ${lbl} ${Math.ceil(es.lockRemaining)}s`;
+          } else if (es.warning) {
+            empPill.textContent = `⚠ EMP ${Math.ceil(es.countdown)}s`;
+          } else {
+            empPill.textContent = `EMP ${Math.ceil(es.countdown)}s`;
+          }
+        }
+      }
+      const switchMap = {
+        snap: 'btn-snap',
+        tracking: 'btn-tracking',
+        guides: 'btn-guides',
+        'solar-hold': 'btn-solar-hold',
+        hint: 'btn-hint'
+      };
+      Object.keys(switchMap).forEach((sid) => {
+        const btn = $(switchMap[sid]);
+        if (!btn) return;
+        const locked = empOn && g.empState && LH.Simulation && LH.Simulation.EmpSystem &&
+          LH.Simulation.EmpSystem.isLocked(g.empState, sid);
+        btn.classList.toggle('emp-btn-locked', !!locked);
+        btn.setAttribute('aria-disabled', String(!!locked));
+      });
+
       $('hud-timer').textContent = formatTime(g.elapsedTime);
       $('hud-moves').textContent = String(g.moves || 0);
 

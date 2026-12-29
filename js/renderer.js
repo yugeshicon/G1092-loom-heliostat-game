@@ -233,6 +233,18 @@
         this.drawSandboxGhost(ctx, state.sandboxTool, state.pointerBoard.x, state.pointerBoard.y);
       }
 
+      // Subtle atmospheric EMP shockwave ripple on discharge
+      if (state.empState && state.empState.pulseWave > 0.01) {
+        const w = 1 - state.empState.pulseWave;
+        ctx.save();
+        ctx.strokeStyle = `rgba(194, 65, 75, ${(state.empState.pulseWave * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 4 + w * 10;
+        ctx.beginPath();
+        ctx.arc(BW * 0.5, BH * 0.5, 40 + w * 760, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Subtle daylight warmth tint reflecting simulation day cycle (Dawn -> Noon -> Golden Hour)
       if (state.solarState && state.solarState.warmthRgba && quality !== 'low') {
         ctx.fillStyle = state.solarState.warmthRgba;

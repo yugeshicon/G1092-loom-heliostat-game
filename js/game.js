@@ -57,6 +57,9 @@
       this.telemetry = LH.Simulation && LH.Simulation.Telemetry
         ? LH.Simulation.Telemetry.createSession()
         : null;
+      this.empState = LH.Simulation && LH.Simulation.EmpSystem
+        ? LH.Simulation.EmpSystem.createState()
+        : null;
       this.lastUnlocks = [];
       this.moves = 0;
       this.undoStack = [];
@@ -140,6 +143,9 @@
       this.telemetry = LH.Simulation && LH.Simulation.Telemetry
         ? LH.Simulation.Telemetry.createSession()
         : null;
+      this.empState = LH.Simulation && LH.Simulation.EmpSystem
+        ? LH.Simulation.EmpSystem.createState()
+        : null;
       this.lastUnlocks = [];
       this.moves = 0;
       this.undoStack = [];
@@ -198,7 +204,27 @@
       }
     }
 
+    isEmpEnabled() {
+      return this.mode === 'playing' && (!!(this.currentStage && this.currentStage.empEnabled) || this.stageIndex >= 1);
+    }
+
+    guardSwitch(switchId) {
+      if (this.isEmpEnabled() && LH.Simulation && LH.Simulation.EmpSystem && LH.Simulation.EmpSystem.isLocked(this.empState, switchId)) {
+        const lbl = LH.Simulation.EmpSystem.getSwitchLabel(switchId);
+        const msg = `${lbl} switch locked by EMP (${this.empState.lockRemaining.toFixed(1)}s) — use an alternate control!`;
+        this.ui.toast(msg);
+        LH.Audio.playTick(0.45);
+        if (LH.Utils && LH.Utils.A11y) LH.Utils.A11y.announce(msg);
+        return false;
+      }
+      if (this.isEmpEnabled() && LH.Simulation && LH.Simulation.EmpSystem) {
+        LH.Simulation.EmpSystem.recordSwitchUse(this.empState, switchId);
+      }
+      return true;
+    }
+
     toggleGuides() {
+      if (!this.guardSwitch('guides')) return;
       this.settings.guides = !this.settings.guides;
       this.saveState();
       this.ui.syncSettingsUI();
@@ -208,6 +234,7 @@
     }
 
     toggleSnap() {
+      if (!this.guardSwitch('snap')) return;
       this.settings.snap = !this.settings.snap;
       this.saveState();
       this.ui.syncSettingsUI();
@@ -217,6 +244,7 @@
     }
 
     toggleTracking() {
+      if (!this.guardSwitch('tracking')) return;
       this.trackingActive = !this.trackingActive;
       LH.Audio.playSoftChime(this.trackingActive ? 5 : 1);
       const msg = this.trackingActive
@@ -310,6 +338,7 @@
     }
 
     toggleSunHold() {
+      if (!this.guardSwitch('solar-hold')) return;
       this.sunHeld = !this.sunHeld;
       this.ui.updateHud();
       this.ui.toast(this.sunHeld ? 'Solar drift held.' : 'Solar drift resumed.');
@@ -393,6 +422,7 @@
 
     showHint() {
       if (!this.currentStage || this.mode !== 'playing') return;
+      if (!this.guardSwitch('hint')) return;
       // Find first optic or adjustable sun whose current angle/position differs from hint!
       let target = null;
       for (let i = 0; i < this.scene.suns.length; i++) {
@@ -590,6 +620,28 @@
           }
         }
       }
+      // Step periodic EMP pulse & temporary switch-lock system
+      if (LH.Simulation && LH.Simulation.EmpSystem && this.empState) {
+        const ee = LH.Simulation.EmpSystem.step(this.empState, dt, this.isEmpEnabled());
+        if (ee.fired) {
+          if (ee.lockedId) {
+            const lbl = LH.Simulation.EmpSystem.getSwitchLabel(ee.lockedId);
+            const msg = `EMP Pulse! ${lbl} switch locked for ${LH.Simulation.EmpSystem.LOCK_DURATION_SEC}s.`;
+            this.ui.toast(msg);
+            if (LH.Utils && LH.Utils.A11y) LH.Utils.A11y.announce(msg);
+            LH.Audio.playTick(0.4);
+          } else {
+            this.ui.toast('EMP Pulse discharged harmlessly — no switch recently used.');
+          }
+        } else if (ee.recoveredId) {
+          const lbl = LH.Simulation.EmpSystem.getSwitchLabel(ee.recoveredId);
+          const msg = `${lbl} switch recovered.`;
+          this.ui.toast(msg);
+          if (LH.Utils && LH.Utils.A11y) LH.Utils.A11y.announce(msg);
+          LH.Audio.playSoftChime(3);
+        }
+      }
+
       // Advance moving weft collectors, shuttle mounts & active tangled warp threads
       if (LH.Simulation && LH.Simulation.ShuttleWeft) {
         if (LH.Simulation.ShuttleWeft.updateMotion(this.scene, dt, !!this.sunHeld)) {
@@ -758,6 +810,7 @@
         solarState: this.solarState,
         illumState: this.illumState,
         shuttleSync: this.shuttleSync,
+        empState: this.empState,
         sunHeld: this.sunHeld,
         sandboxTool: this.sandboxTool,
         pointerBoard: this.pointerBoard,

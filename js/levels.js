@@ -92,6 +92,7 @@
       title: 'The Tangled Weaving Loft',
       difficulty: 'Challenging',
       hasTangledThreads: true,
+      empEnabled: true,
       dailyIllumGoal: 100,
       parMoves: 9,
       parTime: 70,
@@ -437,7 +438,10 @@
       title: stage.title,
       parMoves: stage.parMoves,
       parTime: stage.parTime,
+      empEnabled: !!stage.empEnabled,
       objective: stage.objective,
+      tutorialSteps: stage.tutorialSteps ? stage.tutorialSteps.slice() : null,
+      tangledThreads: (stage.tangledThreads || []).map(function (t) { return Object.assign({}, t); }),
       tapestryLines: (stage.tapestryLines || []).map(function (l) { return l.slice(); }),
       suns: (stage.suns || []).map(function (s) {
         return Object.assign({}, s, s.drift ? { drift: Object.assign({}, s.drift) } : {});
