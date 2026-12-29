@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Loom Heliostat — Optical Weaving Atelier</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Decorative outer brass corner frame -->
+    <div class="loom-viewport" id="loom-viewport">
+      <canvas id="game-canvas" aria-label="Loom Heliostat interactive optical weaving board"></canvas>
+
+      <!-- Top HUD Bar (visible during play / sandbox) -->
+      <header id="hud-top" class="hud-bar hud-top hidden" role="banner">
+        <div class="hud-group hud-left">
+          <button id="btn-menu" class="brass-btn icon-text-btn" title="Return to Title (Esc)" aria-label="Return to Title">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Atelier</span>
+          </button>
+          <button id="btn-stages" class="brass-btn icon-text-btn" title="Open Stage Select (L)" aria-label="Stage Select">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+            <span>Stages</span>
+          </button>
+        </div>
+
+        <div class="hud-center-plate" aria-live="polite">
+          <div class="stage-meta">
+            <span id="hud-chapter" class="stage-chapter">CHAPTER I</span>
+            <span id="hud-title" class="stage-title">First Light</span>
+          </div>
+          <div class="weave-meter" aria-label="Tapestry weave progress">
+            <div class="weave-meter-track">
+              <div id="hud-progress-fill" class="weave-meter-fill" style="width: 0%"></div>
+            </div>
+            <span id="hud-progress-text" class="weave-meter-text">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-stat" title="Elapsed Time">
+            <span class="hud-stat-label">TIME</span>
+            <span id="hud-timer" class="hud-stat-value">00:00</span>
+          </div>
+          <div class="hud-stat" title="Mirror Adjustments">
+            <span class="hud-stat-label">MOVES</span>
+            <span id="hud-moves" class="hud-stat-value">0</span>
+          </div>
+          <button id="btn-settings" class="brass-btn icon-btn" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.48-.41h-3.84a.5.5 0 0 0-.47.41l-.36 2.54a7.3 7.3 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7.3 7.3 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+          </button>
+          <button id="btn-pause" class="brass-btn icon-btn" title="Pause (P)" aria-label="Pause">
+            <svg id="icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Compact contextual objective ribbon -->
+      <div id="hud-hint-banner" class="hint-banner hidden" role="status" aria-live="polite">
+        <span id="hud-objective-text">Drag the brass heliostat mirror to guide sunlight through every loom spool.</span>
+      </div>
+
+      <!-- Bottom Tool Dock (Play mode) -->
+      <footer id="hud-bottom" class="hud-bar hud-bottom hidden">
+        <div class="hud-group">
+          <button id="btn-undo" class="brass-btn icon-text-btn" title="Undo (Ctrl+Z)" disabled aria-label="Undo">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+            <span>Undo</span>
+          </button>
+          <button id="btn-redo" class="brass-btn icon-text-btn" title="Redo (Ctrl+Y)" disabled aria-label="Redo">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></svg>
+            <span>Redo</span>
+          </button>
+          <button id="btn-reset" class="brass-btn icon-text-btn" title="Reset Stage (R)" aria-label="Reset Stage">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <div class="hud-group center-tools">
+          <button id="btn-rot-ccw" class="brass-btn icon-btn" title="Rotate Selected Counter-Clockwise (Q / Left)" aria-label="Rotate counter-clockwise">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7.11 8.53 5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z"/></svg>
+          </button>
+          <button id="btn-rot-cw" class="brass-btn icon-btn" title="Rotate Selected Clockwise (E / Right)" aria-label="Rotate clockwise">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.55 5.55 11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42 1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z"/></svg>
+          </button>
+          <span id="selected-angle-readout" class="angle-pill" title="Selected optic angle">—°</span>
+          <button id="btn-guides" class="brass-btn icon-text-btn active-toggle" title="Toggle Protractor & Grid Guides (G)" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 3v18h18V3H3zm16 16h-4v-4h4v4zm0-6h-4V9h4v4zm0-6h-4V5h4v2zm-6 12H9v-4h4v4zm0-6H9V9h4v4zm0-6H9V5h4v2zm-6 12H5v-4h2v4zm0-6H5V9h2v4zm0-6H5V5h2v2z"/></svg>
+            <span>Guides</span>
+          </button>
+          <button id="btn-solar-hold" class="brass-btn icon-text-btn hidden" title="Pause / Resume Sun Drift (Space)" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M4.22 4.22l2.12 2.12m11.32 11.32 2.12 2.12M2 12h3m14 0h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+            <span id="solar-hold-label">Hold Sun</span>
+          </button>
+        </div>
+
+        <div class="hud-group">
+          <button id="btn-hint" class="brass-btn icon-text-btn gold-accent" title="Reveal Chalk Alignment Hint (H)" aria-label="Show Hint">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19a7 7 0 0 0-4 12.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A7 7 0 0 0 12 2z"/></svg>
+            <span>Hint</span>
+          </button>
+          <button id="btn-mute" class="brass-btn icon-btn" title="Mute / Unmute Audio (M)" aria-label="Toggle Mute" aria-pressed="false">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Sandbox Palette Toolbar (Atelier Free-Loom Mode only) -->
+      <div id="sandbox-toolbar" class="sandbox-toolbar hidden" role="toolbar" aria-label="Free-Loom Atelier Palette">
+        <span class="toolbar-label">PLACE:</span>
+        <button class="tool-chip active" data-tool="select" title="Select, drag, & rotate optics">Select</button>
+        <button class="tool-chip" data-tool="mirror" title="Place Brass Mirror">Mirror</button>
+        <button class="tool-chip" data-tool="splitter" title="Place Dichroic Splitter">Splitter</button>
+        <button class="tool-chip" data-tool="prism" title="Place Spectral Prism">Prism</button>
+        <button class="tool-chip" data-tool="filter-amber" title="Place Amber Filter">Amber Filter</button>
+        <button class="tool-chip" data-tool="filter-cyan" title="Place Cyan Filter">Cyan Filter</button>
+        <button class="tool-chip" data-tool="filter-rose" title="Place Rose Filter">Rose Filter</button>
+        <button class="tool-chip" data-tool="node" title="Place Tapestry Weave Node">Node</button>
+        <button class="tool-chip" data-tool="pillar" title="Place Obsidian Pillar Obstacle">Pillar</button>
+        <button class="tool-chip danger-chip" data-tool="delete" title="Click piece to remove">Remove</button>
+        <div class="toolbar-divider"></div>
+        <select id="sandbox-preset" class="brass-select" aria-label="Load Atelier Preset">
+          <option value="">Presets…</option>
+          <option value="starburst">Sunlit Starburst</option>
+          <option value="tricolor">Tri-Color Loom</option>
+          <option value="cathedral">Prism Cathedral</option>
+        </select>
+        <button id="btn-sandbox-clear" class="tool-chip danger-chip" title="Clear all pieces">Clear</button>
+      </div>
+
+      <!-- TITLE OVERLAY -->
+      <section id="overlay-title" class="overlay-screen" aria-label="Loom Heliostat Title Screen">
+        <div class="title-card">
+          <div class="title-eyebrow">G1092 · OPTICAL WEAVING ATELIER</div>
+          <h1 class="game-title">
+            <span class="title-word">Loom</span>
+            <span class="title-word title-accent">Heliostat</span>
+          </h1>
+          <p class="title-tagline">
+            Bend live shafts of sunlight through brass mirrors, prisms, and splitters to weave luminous silk tapestries across the loom.
+          </p>
+          <div class="title-actions">
+            <button id="btn-play" class="primary-brass-btn">
+              <span id="btn-play-label">Enter the Loom</span>
+            </button>
+            <div class="title-secondary-row">
+              <button id="btn-title-stages" class="secondary-brass-btn">Stage Select</button>
+              <button id="btn-title-sandbox" class="secondary-brass-btn">Free Atelier</button>
+              <button id="btn-title-help" class="secondary-brass-btn">Controls</button>
+            </div>
+          </div>
+          <div id="title-progress-summary" class="title-progress-summary">0 / 24 Shuttles Woven · 0 / 8 Tapestries</div>
+        </div>
+      </section>
+
+      <!-- STAGE SELECT DRAWER -->
+      <section id="overlay-stages" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="stages-heading">
+        <div class="modal-panel modal-wide">
+          <div class="modal-header">
+            <div>
+              <div class="modal-eyebrow">TAPESTRY ARCHIVE</div>
+              <h2 id="stages-heading" class="modal-title">Select Loom Stage</h2>
+            </div>
+            <button id="btn-close-stages" class="brass-btn icon-btn" aria-label="Close Stage Select">✕</button>
+          </div>
+          <div id="stage-grid" class="stage-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="overlay-pause" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-heading">
+        <div class="modal-panel modal-compact">
+          <div class="modal-eyebrow">SUNLIGHT SUSPENDED</div>
+          <h2 id="pause-heading" class="modal-title">Paused</h2>
+          <div class="modal-stack">
+            <button id="btn-resume" class="primary-brass-btn">Resume Weaving</button>
+            <button id="btn-pause-restart" class="secondary-brass-btn">Restart Stage</button>
+            <button id="btn-pause-stages" class="secondary-brass-btn">Stage Select</button>
+            <button id="btn-pause-settings" class="secondary-brass-btn">Settings</button>
+            <button id="btn-pause-menu" class="secondary-brass-btn">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY / TAPESTRY COMPLETE OVERLAY -->
+      <section id="overlay-victory" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-heading">
+        <div class="modal-panel modal-compact victory-panel">
+          <div class="modal-eyebrow">TAPESTRY COMPLETE</div>
+          <h2 id="victory-heading" class="modal-title">First Light</h2>
+          <div id="victory-stars" class="victory-stars" aria-label="Stars earned"></div>
+          <div class="victory-stats">
+            <div class="vstat">
+              <span class="vstat-label">TIME</span>
+              <span id="victory-time" class="vstat-value">00:00</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">MOVES</span>
+              <span id="victory-moves" class="vstat-value">0</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">PAR</span>
+              <span id="victory-par" class="vstat-value">0</span>
+            </div>
+          </div>
+          <p id="victory-note" class="victory-note">Every warp thread locked in radiant harmony.</p>
+          <div class="modal-stack">
+            <button id="btn-next-stage" class="primary-brass-btn">Next Tapestry</button>
+            <div class="dual-row">
+              <button id="btn-replay-stage" class="secondary-brass-btn">Replay</button>
+              <button id="btn-victory-stages" class="secondary-brass-btn">Stages</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS MODAL -->
+      <section id="overlay-settings" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+        <div class="modal-panel modal-compact">
+          <div class="modal-header">
+            <div>
+              <div class="modal-eyebrow">ATELIER PREFERENCES</div>
+              <h2 id="settings-heading" class="modal-title">Settings</h2>
+            </div>
+            <button id="btn-close-settings" class="brass-btn icon-btn" aria-label="Close Settings">✕</button>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Master Volume</span>
+              <div class="setting-control">
+                <input id="setting-volume" type="range" min="0" max="100" value="70" />
+                <span id="setting-volume-val" class="tabular">70%</span>
+              </div>
+            </label>
+            <label class="setting-row">
+              <span>Ambient Loom Drone</span>
+              <input id="setting-ambient" type="checkbox" checked class="brass-check" />
+            </label>
+            <label class="setting-row">
+              <span>Magnetic Alignment Snap</span>
+              <input id="setting-snap" type="checkbox" checked class="brass-check" />
+            </label>
+            <label class="setting-row">
+              <span>Colorblind Spectral Glyphs</span>
+              <input id="setting-glyphs" type="checkbox" checked class="brass-check" />
+            </label>
+            <label class="setting-row">
+              <span>Render Quality</span>
+              <select id="setting-quality" class="brass-select">
+                <option value="high">High (Full Glow & Dust)</option>
+                <option value="balanced">Balanced</option>
+                <option value="low">Low (Crisp & Fast)</option>
+              </select>
+            </label>
+            <div class="setting-row danger-row">
+              <span>Campaign Progress</span>
+              <button id="btn-clear-progress" class="brass-btn danger-btn">Reset Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROLS / HOW TO PLAY MODAL -->
+      <section id="overlay-help" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-heading">
+        <div class="modal-panel modal-wide">
+          <div class="modal-header">
+            <div>
+              <div class="modal-eyebrow">ATELIER MANUAL</div>
+              <h2 id="help-heading" class="modal-title">Controls & Optics</h2>
+            </div>
+            <button id="btn-close-help" class="brass-btn icon-btn" aria-label="Close Manual">✕</button>
+          </div>
+          <div class="help-grid">
+            <div class="help-card">
+              <h3>Interactions</h3>
+              <ul>
+                <li><strong>Drag a mirror / prism ring</strong> to rotate smoothly.</li>
+                <li><strong>Drag a rail carriage</strong> along its brass track to reposition.</li>
+                <li><strong>Drag the Sun Dial</strong> on the top meridian arc (adjustable stages).</li>
+                <li><strong>Mouse wheel / Q &amp; E / ← &amp; →</strong> rotate the selected optic. Hold <strong>Shift</strong> for micro-precision.</li>
+                <li><strong>H</strong> Hint · <strong>G</strong> Guides · <strong>R</strong> Reset · <strong>P</strong> Pause · <strong>M</strong> Mute · <strong>Ctrl+Z / Y</strong> Undo / Redo.</li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h3>Optical Elements</h3>
+              <ul>
+                <li><span class="swatch sw-white"></span> <strong>Brass Mirror</strong> — Reflects any beam cleanly.</li>
+                <li><span class="swatch sw-cyan"></span> <strong>Dichroic Splitter</strong> — Both reflects and transmits half the light.</li>
+                <li><span class="swatch sw-amber"></span> <strong>Spectral Prism</strong> — Splits White light into Amber &amp; Cyan threads.</li>
+                <li><span class="swatch sw-rose"></span> <strong>Color Filter</strong> — Tints passing light to Amber, Cyan, or Rose.</li>
+                <li><span class="swatch sw-emerald"></span> <strong>Color Weaving</strong> — Cross Amber + Cyan = Emerald, Amber + Rose = Sunset, Cyan + Rose = Violet!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toast Notifications -->
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Zero-build modular scripts in strict dependency order -->
+  <script src="js/namespace.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/optics.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
