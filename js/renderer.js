@@ -165,6 +165,11 @@
         this.drawHintDraft(ctx, state, t);
       }
 
+      // Solar Tracking sightline & normal vector guide when active
+      if (state.trackingActive && state.selectedId) {
+        this.drawTrackingSightline(ctx, state, t);
+      }
+
       // Live spectral beams!
       this.drawBeams(ctx, trace.segments, t, quality);
 
@@ -1050,6 +1055,39 @@
         ctx.stroke();
         ctx.beginPath();
         ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    drawTrackingSightline(ctx, state, t) {
+      let target = (state.scene.optics || []).find((o) => o.id === state.selectedId);
+      const isSun = !target;
+      if (!target) {
+        target = (state.scene.suns || []).find((s) => s.id === state.selectedId);
+      }
+      if (!target) return;
+
+      const a = target.angle || 0;
+      const pulse = 0.45 + 0.35 * Math.sin(t * 4.5);
+      ctx.save();
+      ctx.strokeStyle = `rgba(92, 229, 255, ${pulse.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 6]);
+
+      if (isSun || target.type === 'prism') {
+        const d = M.dirFromDeg(a);
+        ctx.beginPath();
+        ctx.moveTo(target.x, target.y);
+        ctx.lineTo(target.x + d.x * 260, target.y + d.y * 260);
+        ctx.stroke();
+      } else {
+        // Draw perpendicular optical normal axis for precise mirror/splitter aiming
+        const n = M.dirFromDeg(a + 90);
+        ctx.beginPath();
+        ctx.moveTo(target.x - n.x * 110, target.y - n.y * 110);
+        ctx.lineTo(target.x + n.x * 110, target.y + n.y * 110);
         ctx.stroke();
       }
       ctx.setLineDash([]);

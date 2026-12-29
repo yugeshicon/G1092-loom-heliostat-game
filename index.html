@@ -10,7 +10,8 @@
   <div id="app" class="app-shell">
     <!-- Decorative outer brass corner frame -->
     <div class="loom-viewport" id="loom-viewport">
-      <canvas id="game-canvas" aria-label="Loom Heliostat interactive optical weaving board"></canvas>
+      <canvas id="game-canvas" tabindex="0" aria-label="Loom Heliostat interactive optical weaving board. Use Tab to cycle optics, Q and E or Arrow keys to adjust, T to toggle tracking, F to toggle snap."></canvas>
+      <div id="a11y-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
       <!-- Top HUD Bar (visible during play / sandbox) -->
       <header id="hud-top" class="hud-bar hud-top hidden" role="banner">
@@ -85,7 +86,13 @@
           <button id="btn-rot-cw" class="brass-btn icon-btn" title="Rotate Selected Clockwise (E / Right)" aria-label="Rotate clockwise">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M15.55 5.55 11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42 1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z"/></svg>
           </button>
-          <span id="selected-angle-readout" class="angle-pill" title="Selected optic angle">—°</span>
+          <span id="selected-angle-readout" class="angle-pill" title="Selected optic & angle (Tab to cycle)">—°</span>
+          <button id="btn-snap" class="brass-btn icon-text-btn active-toggle" title="Toggle Magnetic Alignment Snap (F)" aria-pressed="true">
+            <span>Snap</span>
+          </button>
+          <button id="btn-tracking" class="brass-btn icon-text-btn" title="Toggle Solar Tracking & Sightline (T)" aria-pressed="false">
+            <span id="tracking-label">Track</span>
+          </button>
           <button id="btn-guides" class="brass-btn icon-text-btn active-toggle" title="Toggle Protractor & Grid Guides (G)" aria-pressed="true">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 3v18h18V3H3zm16 16h-4v-4h4v4zm0-6h-4V9h4v4zm0-6h-4V5h4v2zm-6 12H9v-4h4v4zm0-6H9V9h4v4zm0-6H9V5h4v2zm-6 12H5v-4h2v4zm0-6H5V9h2v4zm0-6H5V5h2v2z"/></svg>
             <span>Guides</span>
@@ -394,6 +401,7 @@
   <script src="js/namespace.js"></script>
   <script src="js/math.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/utils/a11y.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/textures.js"></script>
   <script src="js/optics.js"></script>
