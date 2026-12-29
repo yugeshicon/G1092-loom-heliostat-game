@@ -223,6 +223,42 @@
   }
 
   /**
+   * Wooden weaving shuttle beat — crisp harmonic fifth when synchronized with a lit spool,
+   * soft muted wood picker clack on turnaround or unlit pass.
+   */
+  function playShuttleBeat(inSync) {
+    const c = ensureContext();
+    if (!c || muted) return;
+    const now = c.currentTime;
+
+    const clack = c.createOscillator();
+    const cg = c.createGain();
+    clack.type = 'triangle';
+    clack.frequency.setValueAtTime(inSync ? 260 : 140, now);
+    clack.frequency.exponentialRampToValueAtTime(inSync ? 115 : 68, now + 0.045);
+    cg.gain.setValueAtTime(inSync ? 0.08 : 0.032, now);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    clack.connect(cg);
+    cg.connect(masterGain);
+    clack.start(now);
+    clack.stop(now + 0.055);
+
+    if (inSync) {
+      const chime = c.createOscillator();
+      const hg = c.createGain();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(587.33, now);
+      hg.gain.setValueAtTime(0.001, now);
+      hg.gain.linearRampToValueAtTime(0.065, now + 0.01);
+      hg.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+      chime.connect(hg);
+      hg.connect(masterGain);
+      chime.start(now);
+      chime.stop(now + 0.3);
+    }
+  }
+
+  /**
    * UI button press feedback.
    */
   function playUiClick() {
@@ -250,6 +286,7 @@
     playTick,
     playNodeLock,
     playSoftChime,
+    playShuttleBeat,
     playVictory,
     playUiClick
   };

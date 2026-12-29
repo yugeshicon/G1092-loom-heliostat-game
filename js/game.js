@@ -51,6 +51,9 @@
         ? LH.Simulation.SolarTracking.getDayState(0)
         : null;
       this.illumState = null;
+      this.shuttleSync = LH.Simulation && LH.Simulation.ShuttleSync
+        ? LH.Simulation.ShuttleSync.createState()
+        : null;
       this.moves = 0;
       this.undoStack = [];
       this.redoStack = [];
@@ -127,6 +130,9 @@
         ? LH.Simulation.SolarTracking.getDayState(0)
         : null;
       this.illumState = null;
+      this.shuttleSync = LH.Simulation && LH.Simulation.ShuttleSync
+        ? LH.Simulation.ShuttleSync.createState()
+        : null;
       this.moves = 0;
       this.undoStack = [];
       this.redoStack = [];
@@ -599,7 +605,23 @@
         }
       }
 
-      // Charge & lock tapestry weave nodes
+      // Step physical weaving shuttle synchronization along lower track
+      if (LH.Simulation && LH.Simulation.ShuttleSync && this.shuttleSync) {
+        const sev = LH.Simulation.ShuttleSync.step(
+          this.shuttleSync, dt, this.scene, this.trace, this.relayTelemetry, !!this.sunHeld
+        );
+        if (sev.bounced) {
+          LH.Audio.playShuttleBeat(false);
+        } else if (sev.enteredSyncNodeId) {
+          const sn = this.scene.nodes.find((x) => x.id === sev.enteredSyncNodeId);
+          if (sn) {
+            this.particles.emitBurst(sn.x, this.shuttleSync.y, '#ffd57a', 8, 65);
+          }
+          LH.Audio.playShuttleBeat(true);
+        }
+      }
+
+      // Charge & lock tapestry weave nodes (2.4x boost when synchronized with sweeping shuttle!)
       let locked = 0;
       const nodes = this.scene.nodes;
       for (let i = 0; i < nodes.length; i++) {
@@ -609,7 +631,10 @@
         const wasLocked = !!this.nodeLocked[n.id];
 
         if (ns && ns.lit) {
-          prog = Math.min(1, prog + dt * LH.WEAVE.CHARGE_RATE);
+          const syncMul = (LH.Simulation && LH.Simulation.ShuttleSync)
+            ? LH.Simulation.ShuttleSync.getWeaveMultiplier(this.shuttleSync, n.id)
+            : 1.0;
+          prog = Math.min(1, prog + dt * LH.WEAVE.CHARGE_RATE * syncMul);
           if (Math.random() < dt * 8) {
             const bit = LH.NAME_TO_BIT[n.color] || 7;
             this.particles.emitSubtleSpark(n.x, n.y, (LH.COLORS[bit] || LH.COLORS[7]).glow);
@@ -684,6 +709,7 @@
         relayTelemetry: this.relayTelemetry,
         solarState: this.solarState,
         illumState: this.illumState,
+        shuttleSync: this.shuttleSync,
         sunHeld: this.sunHeld,
         sandboxTool: this.sandboxTool,
         pointerBoard: this.pointerBoard,

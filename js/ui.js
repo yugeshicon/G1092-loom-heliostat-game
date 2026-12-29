@@ -361,6 +361,19 @@
         else rp.textContent = 'OPEN';
       }
 
+      // Live Weaving Shuttle Synchronization pill
+      const sp = $('hud-sync-pill');
+      if (sp) {
+        const sy = g.shuttleSync;
+        const inSync = sy && sy.syncState === 'in-sync';
+        sp.classList.toggle('sync-active', !!inSync);
+        if (!sy) sp.textContent = 'SYNC 0';
+        else if (sy.syncState === 'in-sync') sp.textContent = `SYNC! ×${sy.syncHits}`;
+        else if (sy.syncState === 'paused') sp.textContent = 'HELD';
+        else if (sy.syncState === 'woven') sp.textContent = `WOVEN ×${sy.syncHits}`;
+        else sp.textContent = `${sy.dir > 0 ? '→' : '←'} ${sy.syncHits}`;
+      }
+
       $('hud-timer').textContent = formatTime(g.elapsedTime);
       $('hud-moves').textContent = String(g.moves || 0);
 

@@ -205,6 +205,11 @@
         else if (op.type === 'pillar') this.drawPillar(ctx, op);
       }
 
+      // Interactive Shuttle-Weft Synchronization Track (real weave-boost timing)
+      if (state.mode !== 'title' && state.shuttleSync && LH.Simulation && LH.Simulation.ShuttleSync) {
+        this.drawSyncShuttleTrack(ctx, state.shuttleSync, t);
+      }
+
       // Sun emitters & meridian dial
       for (let i = 0; i < suns.length; i++) {
         const s = suns[i];
@@ -1118,6 +1123,84 @@
         ctx.textAlign = 'center';
         ctx.fillText(ns.overmixed ? 'ERR' : `${pct}%`, node.x, by + barH + 9);
       }
+      ctx.restore();
+    }
+
+    drawSyncShuttleTrack(ctx, sy, t) {
+      const S = LH.Simulation.ShuttleSync;
+      const inSync = sy.syncState === 'in-sync';
+      ctx.save();
+
+      // Delicate vertical golden synchronization plumb-line showing active sweep column
+      const lineGrad = ctx.createLinearGradient(0, PAD + 30, 0, sy.y);
+      lineGrad.addColorStop(0, 'rgba(255, 213, 122, 0)');
+      lineGrad.addColorStop(0.5, inSync ? 'rgba(255, 232, 160, 0.34)' : 'rgba(209, 169, 78, 0.12)');
+      lineGrad.addColorStop(1, inSync ? 'rgba(255, 242, 198, 0.58)' : 'rgba(209, 169, 78, 0.24)');
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = inSync ? 2.2 : 1.2;
+      ctx.setLineDash(inSync ? [] : [5, 7]);
+      ctx.beginPath();
+      ctx.moveTo(sy.x, PAD + 30);
+      ctx.lineTo(sy.x, sy.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Recessed walnut & brass weaving shuttle raceway
+      ctx.strokeStyle = 'rgba(23, 14, 9, 0.72)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(S.TRACK_X_MIN, sy.y);
+      ctx.lineTo(S.TRACK_X_MAX, sy.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = inSync ? '#f0d285' : 'rgba(209, 169, 78, 0.48)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(S.TRACK_X_MIN, sy.y);
+      ctx.lineTo(S.TRACK_X_MAX, sy.y);
+      ctx.stroke();
+
+      // Leather picker end boxes
+      [S.TRACK_X_MIN, S.TRACK_X_MAX].forEach(function (ex) {
+        ctx.fillStyle = '#3a2417';
+        ctx.strokeStyle = '#d1a94e';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(ex - 7, sy.y - 9, 14, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Sync window glow halo when aligned with a lit collector!
+      if (inSync) {
+        const pulse = 0.85 + 0.15 * Math.sin(t * 14);
+        ctx.fillStyle = 'rgba(255, 224, 146, 0.28)';
+        ctx.beginPath();
+        ctx.arc(sy.x, sy.y, 34 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Flying wooden shuttle carriage
+      ctx.fillStyle = inSync ? '#f0d285' : '#b86b43';
+      ctx.strokeStyle = inSync ? '#fffef5' : '#f0d285';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(sy.x, sy.y, 24, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Silk weft bobbin highlight core
+      ctx.fillStyle = '#fff2c6';
+      ctx.beginPath();
+      ctx.ellipse(sy.x, sy.y, 9, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny direction chevron + SYNC badge
+      ctx.fillStyle = '#fff2c6';
+      ctx.font = '700 8.5px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(inSync ? 'SYNC ×2.4' : (sy.dir > 0 ? '→' : '←'), sy.x, sy.y - 12);
       ctx.restore();
     }
 

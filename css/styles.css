@@ -235,6 +235,8 @@ html, body {
 .relay-blocked { background: rgba(156, 45, 53, 0.68); border-color: #f08d95; color: #fde4e6; }
 .relay-linked { background: rgba(20, 60, 66, 0.9); border-color: var(--gold-bright); color: var(--sunlight); }
 .relay-locked { background: rgba(37, 130, 94, 0.85); border-color: #7bf0c1; color: #e6fff4; }
+.sync-pill { background: rgba(36, 22, 15, 0.82); border-color: rgba(184, 107, 67, 0.5); color: var(--cream-muted); }
+.sync-pill.sync-active { background: rgba(184, 107, 67, 0.88); border-color: var(--sunlight); color: #1f130b; box-shadow: 0 0 10px rgba(255, 213, 122, 0.55); }
 
 .hud-stat {
   display: flex;
