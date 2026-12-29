@@ -12,6 +12,8 @@
   let masterGain = null;
   let ambientGain = null;
   let ambientNodes = null;
+  let musicTimer = null;
+  let musicStep = 0;
   let volume = 0.7;
   let muted = false;
   let ambientEnabled = true;
@@ -47,6 +49,38 @@
     masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.04);
     if (ambientGain) {
       ambientGain.gain.setTargetAtTime(ambientEnabled && !muted ? 0.045 : 0, ctx.currentTime, 0.2);
+    }
+    if (ambientEnabled && !muted && ctx) startLoftMusic();
+    else stopLoftMusic();
+  }
+
+  function startLoftMusic() {
+    if (musicTimer) return;
+    // Gentle serene D-major pentatonic weaving loft harp pattern
+    const pattern = [0, 2, 3, 5, 3, 2, 4, 1];
+    musicTimer = setInterval(function () {
+      if (!ctx || muted || !ambientEnabled || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const freq = SCALE[pattern[musicStep % pattern.length]] * 0.5;
+      musicStep++;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0005, now);
+      g.gain.linearRampToValueAtTime(0.032, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0006, now + 1.9);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 2.0);
+    }, 2400);
+  }
+
+  function stopLoftMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
     }
   }
 
@@ -95,6 +129,7 @@
     o1.start();
     o2.start();
     ambientNodes = { o1, o2, filter };
+    startLoftMusic();
   }
 
   /**
@@ -259,6 +294,94 @@
   }
 
   /**
+   * Brass mechanical gear tooth creak/click for rail slides & mount shifts.
+   */
+  function playGearCreak() {
+    const c = ensureContext();
+    if (!c || muted) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'sawtooth';
+    const filt = c.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.value = 380;
+    filt.Q.value = 3.2;
+    osc.frequency.setValueAtTime(165, now);
+    osc.frequency.exponentialRampToValueAtTime(118, now + 0.065);
+    g.gain.setValueAtTime(0.055, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(filt);
+    filt.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.075);
+  }
+
+  /**
+   * Warm major shimmer when sunlight enters a stage or tracking activates.
+   */
+  function playSunlightActivate() {
+    const c = ensureContext();
+    if (!c || muted) return;
+    const now = c.currentTime;
+    [293.66, 369.99, 440.0].forEach(function (freq, i) {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.05);
+      g.gain.setValueAtTime(0.001, now + i * 0.05);
+      g.gain.linearRampToValueAtTime(0.05, now + i * 0.05 + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.05 + 0.85);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now + i * 0.05);
+      osc.stop(now + i * 0.05 + 0.9);
+    });
+  }
+
+  /**
+   * Electro-magnetic coil warning tone before an EMP pulse fires.
+   */
+  function playEmpWarning() {
+    const c = ensureContext();
+    if (!c || muted) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.linearRampToValueAtTime(310, now + 0.16);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.07, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  }
+
+  /**
+   * Heavy bronze relay latch sound when EMP locks a switch, or crisp release on recovery.
+   */
+  function playSwitchLock(recovered) {
+    const c = ensureContext();
+    if (!c || muted) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = recovered ? 'sine' : 'square';
+    osc.frequency.setValueAtTime(recovered ? 440 : 185, now);
+    osc.frequency.exponentialRampToValueAtTime(recovered ? 659.25 : 68, now + (recovered ? 0.14 : 0.11));
+    g.gain.setValueAtTime(recovered ? 0.07 : 0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
+  /**
    * UI button press feedback.
    */
   function playUiClick() {
@@ -283,7 +406,13 @@
     setVolume,
     setMuted,
     setAmbient,
+    startLoftMusic,
+    stopLoftMusic,
     playTick,
+    playGearCreak,
+    playSunlightActivate,
+    playEmpWarning,
+    playSwitchLock,
     playNodeLock,
     playSoftChime,
     playShuttleBeat,

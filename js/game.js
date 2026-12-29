@@ -161,6 +161,8 @@
       this.winDelay = -1;
 
       this.recomputeOptics();
+      if (LH.Audio.playSunlightActivate) LH.Audio.playSunlightActivate();
+      this.empWarnedCycle = false;
       this.ui.closeModal('overlay-victory');
       this.ui.closeModal('overlay-pause');
       this.ui.setScreen('playing');
@@ -254,7 +256,8 @@
     toggleTracking() {
       if (!this.guardSwitch('tracking')) return;
       this.trackingActive = !this.trackingActive;
-      LH.Audio.playSoftChime(this.trackingActive ? 5 : 1);
+      if (this.trackingActive && LH.Audio.playSunlightActivate) LH.Audio.playSunlightActivate();
+      else LH.Audio.playSoftChime(1);
       const msg = this.trackingActive
         ? 'Solar tracking active — sightline enabled & drifting suns stabilize.'
         : 'Solar tracking paused.';
@@ -317,7 +320,8 @@
         if (M.dist(op.x, op.y, nx, ny) > 0.5) {
           op.x = nx;
           op.y = ny;
-          LH.Audio.playTick(0.95);
+          if (LH.Audio.playGearCreak) LH.Audio.playGearCreak();
+          else LH.Audio.playTick(0.95);
           this.recomputeOptics();
           this.commitMove(snap);
         }
@@ -630,14 +634,19 @@
       }
       // Step periodic EMP pulse & temporary switch-lock system
       if (LH.Simulation && LH.Simulation.EmpSystem && this.empState) {
+        const wasWarn = !!this.empState.warning;
         const ee = LH.Simulation.EmpSystem.step(this.empState, dt, this.isEmpEnabled());
+        if (this.empState.warning && !wasWarn && LH.Audio.playEmpWarning) {
+          LH.Audio.playEmpWarning();
+        }
         if (ee.fired) {
           if (ee.lockedId) {
             const lbl = LH.Simulation.EmpSystem.getSwitchLabel(ee.lockedId);
             const msg = `EMP Pulse! ${lbl} switch locked for ${LH.Simulation.EmpSystem.LOCK_DURATION_SEC}s.`;
             this.ui.toast(msg);
             if (LH.Utils && LH.Utils.A11y) LH.Utils.A11y.announce(msg);
-            LH.Audio.playTick(0.4);
+            if (LH.Audio.playSwitchLock) LH.Audio.playSwitchLock(false);
+            else LH.Audio.playTick(0.4);
           } else {
             this.ui.toast('EMP Pulse discharged harmlessly — no switch recently used.');
           }
@@ -646,7 +655,8 @@
           const msg = `${lbl} switch recovered.`;
           this.ui.toast(msg);
           if (LH.Utils && LH.Utils.A11y) LH.Utils.A11y.announce(msg);
-          LH.Audio.playSoftChime(3);
+          if (LH.Audio.playSwitchLock) LH.Audio.playSwitchLock(true);
+          else LH.Audio.playSoftChime(3);
         }
       }
 
