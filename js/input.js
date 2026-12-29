@@ -304,6 +304,18 @@
         return;
       }
 
+      // Quick keyboard confirm on Victory / Game Over screens
+      if (this.game.mode === 'gameover' && (key === 'enter' || key === 'r')) {
+        e.preventDefault();
+        this.game.loadStage(this.game.stageIndex);
+        return;
+      }
+      if (this.game.mode === 'victory' && key === 'enter') {
+        e.preventDefault();
+        this.game.nextStage();
+        return;
+      }
+
       if (!this.isBoardInteractive()) return;
 
       if ((e.ctrlKey || e.metaKey) && key === 'z') {

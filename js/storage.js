@@ -17,6 +17,7 @@
       ambient: true,
       snap: true,
       glyphs: true,
+      highContrast: false,
       quality: 'high',
       guides: true
     }

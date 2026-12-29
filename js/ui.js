@@ -134,6 +134,14 @@
           this.game.saveState();
         });
       }
+      const hc = $('setting-high-contrast');
+      if (hc) {
+        hc.addEventListener('change', () => {
+          this.game.settings.highContrast = hc.checked;
+          document.body.classList.toggle('high-contrast', hc.checked);
+          this.game.saveState();
+        });
+      }
       const qual = $('setting-quality');
       if (qual) {
         qual.addEventListener('change', () => {
@@ -179,6 +187,10 @@
       if ($('setting-ambient')) $('setting-ambient').checked = !!s.ambient;
       if ($('setting-snap')) $('setting-snap').checked = !!s.snap;
       if ($('setting-glyphs')) $('setting-glyphs').checked = !!s.glyphs;
+      if ($('setting-high-contrast')) {
+        $('setting-high-contrast').checked = !!s.highContrast;
+        document.body.classList.toggle('high-contrast', !!s.highContrast);
+      }
       if ($('setting-quality')) $('setting-quality').value = s.quality || 'high';
 
       // Sync mute & guides toggle visuals
@@ -422,6 +434,12 @@
           LH.Simulation.EmpSystem.isLocked(g.empState, sid);
         btn.classList.toggle('emp-btn-locked', !!locked);
         btn.setAttribute('aria-disabled', String(!!locked));
+        if (locked) {
+          btn.dataset.baseTitle = btn.dataset.baseTitle || btn.title;
+          btn.title = `LOCKED by EMP (${Math.ceil(g.empState.lockRemaining)}s remaining) — use an alternate control`;
+        } else if (btn.dataset.baseTitle) {
+          btn.title = btn.dataset.baseTitle;
+        }
       });
 
       // Progressive Level 2 challenge objective pill

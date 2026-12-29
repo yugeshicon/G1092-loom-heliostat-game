@@ -1417,6 +1417,30 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Phase 18: High-Contrast Accessibility Mode & Touch Ergonomics */
+body.high-contrast .brass-btn,
+body.high-contrast .secondary-brass-btn,
+body.high-contrast .hud-center-plate,
+body.high-contrast .modal-panel,
+body.high-contrast .telemetry-drawer {
+  border-color: #fff2c6 !important;
+  color: #fffef5 !important;
+}
+
+body.high-contrast .hint-banner,
+body.high-contrast .title-tagline,
+body.high-contrast .help-card ul {
+  color: #fff6df !important;
+}
+
+@media (pointer: coarse) {
+  .brass-btn,
+  .tool-chip {
+    min-height: 38px;
+    min-width: 38px;
+  }
+}
+
 /* Responsive Tweaks */
 @media (max-width: 780px) {
   .hud-bar {
