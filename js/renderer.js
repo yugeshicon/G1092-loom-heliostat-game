@@ -23,6 +23,9 @@
       this.viewW = BW;
       this.viewH = BH;
       this.time = 0;
+      this._outerGrad = null;
+      this._vignetteGrad = null;
+      this._activeOpticIds = new Set();
       this.resize();
     }
 
@@ -44,6 +47,19 @@
       this.scale = Math.min(sx, sy);
       this.offsetX = (w - BW * this.scale) * 0.5;
       this.offsetY = (h - BH * this.scale) * 0.5;
+
+      // Cache reusable static CanvasGradients on resize to eliminate per-frame allocations
+      const ctx = this.ctx;
+      const og = ctx.createRadialGradient(w * 0.5, h * 0.12, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+      og.addColorStop(0, '#3a2417');
+      og.addColorStop(0.45, '#143c42');
+      og.addColorStop(1, '#170e09');
+      this._outerGrad = og;
+
+      const vg = ctx.createRadialGradient(BW * 0.5, BH * 0.5, BW * 0.28, BW * 0.5, BH * 0.5, BW * 0.65);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(4,7,13,0.34)');
+      this._vignetteGrad = vg;
     }
 
     screenToBoard(clientX, clientY) {
@@ -123,13 +139,9 @@
       const showGuides = !!state.settings.guides;
       const showGlyphs = !!state.settings.glyphs;
 
-      // Clear outer viewport with Phase 02 Victorian loft walnut & deep teal wash
+      // Clear outer viewport using cached gradient (zero per-frame allocation)
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const outerGrad = ctx.createRadialGradient(this.viewW * 0.5, this.viewH * 0.12, 20, this.viewW * 0.5, this.viewH * 0.5, Math.max(this.viewW, this.viewH) * 0.8);
-      outerGrad.addColorStop(0, '#3a2417');
-      outerGrad.addColorStop(0.45, '#143c42');
-      outerGrad.addColorStop(1, '#170e09');
-      ctx.fillStyle = outerGrad;
+      ctx.fillStyle = this._outerGrad || '#170e09';
       ctx.fillRect(0, 0, this.viewW, this.viewH);
 
       // Transform into logical 1280x800 loom space (+ subtle mechanical vibration when triggered)
@@ -203,8 +215,9 @@
         this.drawRelayBadges(ctx, state.relayTelemetry.relayLinks, t);
       }
 
-      // Collect active illuminated optic IDs for glowing mirror surface sheen
-      const activeOpticIds = new Set();
+      // Reuse Set across frames to avoid GC churn
+      const activeOpticIds = this._activeOpticIds;
+      activeOpticIds.clear();
       for (let i = 0; i < trace.hits.length; i++) {
         if (trace.hits[i].opticId) activeOpticIds.add(trace.hits[i].opticId);
       }
@@ -270,12 +283,9 @@
         ctx.fillRect(PAD, PAD, BW - PAD * 2, BH - PAD * 2);
       }
 
-      // Subtle paper/linen vignette polish
-      if (quality === 'high') {
-        const vig = ctx.createRadialGradient(BW * 0.5, BH * 0.5, BW * 0.28, BW * 0.5, BH * 0.5, BW * 0.65);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(4,7,13,0.34)');
-        ctx.fillStyle = vig;
+      // Subtle paper/linen vignette polish (cached gradient)
+      if (quality === 'high' && this._vignetteGrad) {
+        ctx.fillStyle = this._vignetteGrad;
         ctx.fillRect(PAD, PAD, BW - PAD * 2, BH - PAD * 2);
       }
     }

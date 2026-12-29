@@ -136,6 +136,7 @@
       this.usedHint = false;
       this.sunHeld = false;
       this.trackingActive = false;
+      this.shakeAmount = 0;
       this.elapsedTime = 0;
       this.driftPhase = 0;
       this.solarState = LH.Simulation && LH.Simulation.SolarTracking
@@ -194,6 +195,13 @@
       this.isSandbox = false;
       this.hintOpticId = null;
       this.selectedId = null;
+      this.trackingActive = false;
+      this.sunHeld = false;
+      this.shakeAmount = 0;
+      this.empState = LH.Simulation && LH.Simulation.EmpSystem
+        ? LH.Simulation.EmpSystem.createState()
+        : null;
+      this.challengeEval = null;
       this.scene = LH.Levels.cloneStage(LH.Levels.TITLE_DEMO);
       this.nodeProgress = {};
       this.nodeLocked = {};
@@ -204,6 +212,13 @@
       this.lockedCount = this.scene.nodes.length;
       this.recomputeOptics();
       this.ui.setScreen('title');
+    }
+
+    isBlockingModalOpen() {
+      return ['overlay-stages', 'overlay-settings', 'overlay-help'].some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
     }
 
     togglePause() {
@@ -608,6 +623,8 @@
       }
 
       if (this.mode === 'paused' || this.mode === 'victory' || this.mode === 'gameover') return;
+      // Prevent dusk timer / EMP from ticking while player browses Stage Select, Settings, or Manual
+      if (this.isBlockingModalOpen()) return;
 
       this.elapsedTime += dt;
       // Check fair dusk failure condition in campaign play mode
