@@ -409,6 +409,19 @@
         btn.setAttribute('aria-disabled', String(!!locked));
       });
 
+      // Progressive Level 2 challenge objective pill
+      const chPill = $('hud-challenge-pill');
+      if (chPill) {
+        const ce = g.challengeEval;
+        const show = !!(ce && ce.total > 0 && g.mode === 'playing');
+        chPill.classList.toggle('hidden', !show);
+        if (show) {
+          chPill.textContent = `OBJ ${ce.done}/${ce.total}`;
+          chPill.classList.toggle('all-done', ce.done === ce.total);
+          chPill.title = ce.items.map((it) => `${it.done ? '✓' : '○'} ${it.label}`).join(' · ');
+        }
+      }
+
       $('hud-timer').textContent = formatTime(g.elapsedTime);
       $('hud-moves').textContent = String(g.moves || 0);
 

@@ -60,6 +60,10 @@
       this.empState = LH.Simulation && LH.Simulation.EmpSystem
         ? LH.Simulation.EmpSystem.createState()
         : null;
+      this.challengeState = LH.Simulation && LH.Simulation.Challenges
+        ? LH.Simulation.Challenges.createState()
+        : null;
+      this.challengeEval = null;
       this.lastUnlocks = [];
       this.moves = 0;
       this.undoStack = [];
@@ -146,6 +150,10 @@
       this.empState = LH.Simulation && LH.Simulation.EmpSystem
         ? LH.Simulation.EmpSystem.createState()
         : null;
+      this.challengeState = LH.Simulation && LH.Simulation.Challenges
+        ? LH.Simulation.Challenges.createState()
+        : null;
+      this.challengeEval = null;
       this.lastUnlocks = [];
       this.moves = 0;
       this.undoStack = [];
@@ -720,6 +728,15 @@
         if (nowLocked) locked++;
       }
       this.lockedCount = locked;
+      if (LH.Simulation && LH.Simulation.Challenges && this.challengeState) {
+        this.challengeEval = LH.Simulation.Challenges.evaluate(this.challengeState, this.currentStage, {
+          linkedCount: this.relayTelemetry ? this.relayTelemetry.linkedCount : 0,
+          syncHits: this.shuttleSync ? this.shuttleSync.syncHits : 0,
+          lockedCount: this.lockedCount,
+          totalNodes: nodes.length,
+          empFired: false
+        });
+      }
       if (LH.Simulation && LH.Simulation.SolarTracking) {
         this.illumState = LH.Simulation.SolarTracking.validateIllumination(this.trace, this.scene, this.nodeProgress);
       }

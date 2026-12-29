@@ -93,16 +93,21 @@
       difficulty: 'Challenging',
       hasTangledThreads: true,
       empEnabled: true,
+      rapidReposition: true,
       dailyIllumGoal: 100,
-      parMoves: 9,
-      parTime: 70,
-      objective: 'Route sunlight past active tangled warp threads using the splitter and three heliostats.',
+      parMoves: 10,
+      parTime: 80,
+      objective: 'Track drifting sunlight past tangled warp threads, chain 3 mirrors + splitter, and adapt to EMP switch locks!',
       tapestryLines: [
         [170, 195, 540, 195], [540, 195, 540, 560], [540, 560, 220, 560],
         [220, 560, 220, 355], [340, 195, 340, 560], [680, 360, 880, 290]
       ],
       suns: [
-        { id: 'sun1', x: 170, y: 195, angle: 0, color: 'white', adjustable: false }
+        {
+          id: 'sun1', x: 170, y: 195, angle: 0, color: 'white',
+          adjustable: true, minAngle: -16, maxAngle: 16, hintAngle: 0,
+          drift: { minAngle: -10, maxAngle: 10, speed: 3.8 }
+        }
       ],
       tangledThreads: [
         { id: 'tw1', x1: 440, y1: 280, x2: 440, y2: 475, swayAmp: 6, speed: 1.7, phase: 0.0 },
@@ -121,7 +126,7 @@
         { id: 'p2', type: 'pillar', x: 880, y: 290, radius: 34, rotatable: false }
       ],
       nodes: [
-        { id: 'n1', x: 540, y: 350, color: 'white' },
+        { id: 'n1', x: 540, y: 350, color: 'white', collectorMotion: { axis: 'y', amp: 10, speed: 1.0 } },
         { id: 'n2', x: 340, y: 560, color: 'white' },
         { id: 'n3', x: 220, y: 355, color: 'white', collectorMotion: { axis: 'x', amp: 11, speed: 1.15 } },
         { id: 'n4', x: 340, y: 390, color: 'white' }

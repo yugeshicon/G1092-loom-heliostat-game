@@ -221,7 +221,7 @@ def build_stages_mirror():
         },
         {
             "id": "shuttle-fold",
-            "suns": [{"x": 170, "y": 195, "angle": 0, "color": "white"}],
+            "suns": [{"x": 170, "y": 195, "angle": 0, "color": "white", "hintAngle": 0}],
             "tangledThreads": [
                 {"x1": 440, "y1": 280, "x2": 440, "y2": 475},
                 {"x1": 720, "y1": 490, "x2": 960, "y2": 490},
