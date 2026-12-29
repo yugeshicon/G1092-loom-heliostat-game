@@ -35,7 +35,7 @@ def main():
             ok = False
 
     manifest = json.loads((ROOT / "config" / "project.manifest.json").read_text(encoding="utf-8"))
-    check(manifest.get("phase") == 2, "Manifest phase updated to 2")
+    check(manifest.get("phase", 0) >= 2, "Manifest phase is at least 2")
     palette = manifest.get("theme", {}).get("palette", {})
     for req in ("cream", "walnut", "gold", "copper", "teal", "textileRed", "sunlight"):
         check(req in palette, f"Manifest palette includes '{req}'")

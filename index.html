@@ -131,28 +131,116 @@
         <button id="btn-sandbox-clear" class="tool-chip danger-chip" title="Clear all pieces">Clear</button>
       </div>
 
-      <!-- TITLE OVERLAY -->
-      <section id="overlay-title" class="overlay-screen" aria-label="Loom Heliostat Title Screen">
+      <!-- TITLE OVERLAY — Phase 03: G1092: Loom Heliostat Main Menu & Animated Loft -->
+      <section id="overlay-title" class="overlay-screen" aria-label="G1092: Loom Heliostat Main Menu">
+        <!-- Animated Tapestry Weaving Loft Atmospheric Backdrop -->
+        <div class="loft-backdrop" aria-hidden="true">
+          <!-- Warm clerestory sunlight shafts -->
+          <div class="loft-sunshaft shaft-1"></div>
+          <div class="loft-sunshaft shaft-2"></div>
+          <div class="loft-sunshaft shaft-3"></div>
+
+          <!-- Taut vertical warp threads -->
+          <div class="loft-warp-grid"></div>
+
+          <!-- Animated horizontal weaving shuttles with trailing silk weft -->
+          <div class="shuttle-track track-top">
+            <div class="weft-trail trail-red"></div>
+            <div class="loft-shuttle shuttle-a"></div>
+          </div>
+          <div class="shuttle-track track-mid">
+            <div class="weft-trail trail-gold"></div>
+            <div class="loft-shuttle shuttle-b"></div>
+          </div>
+          <div class="shuttle-track track-low">
+            <div class="weft-trail trail-teal"></div>
+            <div class="loft-shuttle shuttle-c"></div>
+          </div>
+
+          <!-- Victorian rotating brass gears & heliostat mirror emblems -->
+          <svg class="loft-gear gear-left" viewBox="0 0 120 120" width="160" height="160">
+            <g fill="none" stroke="currentColor" stroke-width="5">
+              <circle cx="60" cy="60" r="36"/>
+              <circle cx="60" cy="60" r="14"/>
+              <path d="M60 8v16M60 96v16M8 60h16M96 60h16M23 23l11 11M86 86l11 11M97 23L86 34M34 86L23 97"/>
+              <path d="M60 24v72M24 60h72" stroke-width="2.5" opacity="0.55"/>
+            </g>
+          </svg>
+          <svg class="loft-gear gear-right" viewBox="0 0 120 120" width="190" height="190">
+            <g fill="none" stroke="currentColor" stroke-width="4.5">
+              <circle cx="60" cy="60" r="40"/>
+              <circle cx="60" cy="60" r="18"/>
+              <path d="M60 6v14M60 100v14M6 60h14M100 60h14M22 22l10 10M88 88l10 10M98 22L88 32M32 88L22 98"/>
+            </g>
+          </svg>
+
+          <!-- Gently oscillating corner brass heliostat mirrors -->
+          <div class="loft-mirror mirror-left">
+            <span class="mirror-beam"></span>
+            <span class="mirror-plate"></span>
+          </div>
+          <div class="loft-mirror mirror-right">
+            <span class="mirror-beam"></span>
+            <span class="mirror-plate"></span>
+          </div>
+        </div>
+
         <div class="title-card">
-          <div class="title-eyebrow">G1092 · OPTICAL WEAVING ATELIER</div>
+          <div class="title-eyebrow">VICTORIAN SOLAR-MECHANICAL ATELIER</div>
           <h1 class="game-title">
-            <span class="title-word">Loom</span>
-            <span class="title-word title-accent">Heliostat</span>
+            <span class="title-code">G1092:</span>
+            <span class="title-word">Loom <span class="title-accent">Heliostat</span></span>
           </h1>
           <p class="title-tagline">
-            Bend live shafts of sunlight through brass mirrors, prisms, and splitters to weave luminous silk tapestries across the loom.
+            High inside the tapestry weaving loft, sunlight pours through brass skylights. Align antique mirrors, splitters, and crystal prisms to braid radiant shafts of daylight into living woven patterns.
           </p>
+
+          <!-- Concise 3-step Solar Collection Introduction -->
+          <div class="intro-steps" aria-label="Solar collection challenge introduction">
+            <div class="intro-step">
+              <span class="intro-step-num">I</span>
+              <span class="intro-step-title">Collect Light</span>
+              <span class="intro-step-desc">Harness daylight from the solar aperture</span>
+            </div>
+            <div class="intro-step">
+              <span class="intro-step-num">II</span>
+              <span class="intro-step-title">Align Optics</span>
+              <span class="intro-step-desc">Turn brass mirrors, rails &amp; spectral prisms</span>
+            </div>
+            <div class="intro-step">
+              <span class="intro-step-num">III</span>
+              <span class="intro-step-title">Weave Tapestry</span>
+              <span class="intro-step-desc">Lock matching threads in every warp spool</span>
+            </div>
+          </div>
+
           <div class="title-actions">
             <button id="btn-play" class="primary-brass-btn">
-              <span id="btn-play-label">Enter the Loom</span>
+              <span id="btn-play-label">Play</span>
             </button>
             <div class="title-secondary-row">
-              <button id="btn-title-stages" class="secondary-brass-btn">Stage Select</button>
+              <button id="btn-title-stages" class="secondary-brass-btn">Level Selection</button>
+              <button id="btn-title-help" class="secondary-brass-btn">How to Play</button>
+              <button id="btn-title-settings" class="secondary-brass-btn">Settings</button>
               <button id="btn-title-sandbox" class="secondary-brass-btn">Free Atelier</button>
-              <button id="btn-title-help" class="secondary-brass-btn">Controls</button>
+              <button id="btn-title-exit" class="secondary-brass-btn exit-btn">Exit</button>
             </div>
           </div>
           <div id="title-progress-summary" class="title-progress-summary">0 / 24 Shuttles Woven · 0 / 8 Tapestries</div>
+        </div>
+      </section>
+
+      <!-- EXIT / FAREWELL OVERLAY (web-safe Exit control response) -->
+      <section id="overlay-exit" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="exit-heading">
+        <div class="modal-panel modal-compact">
+          <div class="modal-eyebrow">LOOM SHUTTERS DRAWN</div>
+          <h2 id="exit-heading" class="modal-title">Close the Atelier?</h2>
+          <p class="exit-note">
+            Your progress and settings are safely saved in this browser. Close the browser tab to exit completely, or return to the weaving loft.
+          </p>
+          <div class="modal-stack">
+            <button id="btn-exit-return" class="primary-brass-btn">Return to Menu</button>
+          </div>
         </div>
       </section>
 
@@ -314,6 +402,7 @@
   <script src="js/renderer.js"></script>
   <script src="js/input.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/ui/menu_intro.js"></script>
   <script src="js/game.js"></script>
   <script src="js/main.js"></script>
 </body>
