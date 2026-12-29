@@ -173,13 +173,16 @@
       // Live spectral beams!
       this.drawBeams(ctx, trace.segments, t, quality);
 
-      // Tapestry warp spool nodes
+      // Tapestry warp spool nodes + diegetic collector illumination bar meters
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         const ns = trace.nodeStates[node.id] || { got: 0, req: 7, lit: false, partial: false, overmixed: false };
         const prog = state.nodeProgress[node.id] || 0;
         const locked = !!state.nodeLocked[node.id];
         this.drawNode(ctx, node, ns, prog, locked, t, showGlyphs, quality);
+        if (state.mode !== 'title') {
+          this.drawCollectorMeter(ctx, node, ns, prog, locked);
+        }
       }
 
       // Optical hit flares + successful/blocked/missed transmission feedback
@@ -218,6 +221,12 @@
       // Placement ghost preview in Free-Loom Atelier mode
       if (state.mode === 'sandbox' && state.sandboxTool && state.sandboxTool !== 'select' && state.sandboxTool !== 'delete' && state.pointerInBoard) {
         this.drawSandboxGhost(ctx, state.sandboxTool, state.pointerBoard.x, state.pointerBoard.y);
+      }
+
+      // Subtle daylight warmth tint reflecting simulation day cycle (Dawn -> Noon -> Golden Hour)
+      if (state.solarState && state.solarState.warmthRgba && quality !== 'low') {
+        ctx.fillStyle = state.solarState.warmthRgba;
+        ctx.fillRect(PAD, PAD, BW - PAD * 2, BH - PAD * 2);
       }
 
       // Subtle paper/linen vignette polish
@@ -1067,6 +1076,47 @@
         ctx.textAlign = 'center';
         const formula = reqBit === 3 ? 'AMBER + CYAN' : (reqBit === 5 ? 'AMBER + ROSE' : 'CYAN + ROSE');
         ctx.fillText(formula, node.x, node.y + r + 15);
+      }
+      ctx.restore();
+    }
+
+    drawCollectorMeter(ctx, node, ns, progress, locked) {
+      const r = node.radius || LH.OPTIC_RADIUS.node;
+      const reqBit = node.color === 'any' || node.color === 0
+        ? 0
+        : (typeof node.color === 'number' ? node.color : (LH.NAME_TO_BIT[node.color] || 7));
+      const isComposite = (reqBit === 3 || reqBit === 5 || reqBit === 6);
+      const barW = 46;
+      const barH = 6;
+      const bx = node.x - barW * 0.5;
+      const by = node.y + r + (isComposite ? 22 : 11);
+      const pct = Math.round(M.clamp(progress, 0, 1) * 100);
+
+      ctx.save();
+      // Dark walnut meter casing with antique gold rim
+      ctx.fillStyle = 'rgba(23, 14, 9, 0.88)';
+      ctx.strokeStyle = locked ? '#7bf0c1' : (ns.overmixed ? '#c2414b' : 'rgba(209, 169, 78, 0.58)');
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, barW, barH, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Live illumination fill
+      if (progress > 0.01) {
+        const fillCol = locked ? '#4ce8a8' : (ns.overmixed ? '#c2414b' : (ns.lit ? '#ffd57a' : '#b86b43'));
+        ctx.fillStyle = fillCol;
+        ctx.beginPath();
+        ctx.roundRect(bx + 1, by + 1, Math.max(2, (barW - 2) * M.clamp(progress, 0, 1)), barH - 2, 2);
+        ctx.fill();
+      }
+
+      // Crisp % caption when charging, locked, or partial
+      if (pct > 0 || ns.partial || ns.overmixed) {
+        ctx.fillStyle = locked ? '#e6fff3' : (ns.overmixed ? '#fde4e6' : '#f5ebd6');
+        ctx.font = '700 8.5px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ns.overmixed ? 'ERR' : `${pct}%`, node.x, by + barH + 9);
       }
       ctx.restore();
     }

@@ -364,6 +364,17 @@
       $('hud-timer').textContent = formatTime(g.elapsedTime);
       $('hud-moves').textContent = String(g.moves || 0);
 
+      // Simulation day clock & average collector illumination %
+      const clockEl = $('hud-solar-clock');
+      const periodEl = $('hud-solar-period');
+      if (clockEl && g.solarState) {
+        const avg = g.illumState ? g.illumState.avgIllumPct : pct;
+        clockEl.textContent = `${g.solarState.clockLabel} · ${avg}%`;
+      }
+      if (periodEl && g.solarState) {
+        periodEl.textContent = g.solarState.periodLabel;
+      }
+
       $('btn-undo').disabled = g.undoStack.length === 0;
       $('btn-redo').disabled = g.redoStack.length === 0;
 

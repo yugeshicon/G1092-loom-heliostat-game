@@ -47,6 +47,10 @@
 
       this.elapsedTime = 0;
       this.driftPhase = 0;
+      this.solarState = LH.Simulation && LH.Simulation.SolarTracking
+        ? LH.Simulation.SolarTracking.getDayState(0)
+        : null;
+      this.illumState = null;
       this.moves = 0;
       this.undoStack = [];
       this.redoStack = [];
@@ -119,6 +123,10 @@
       this.trackingActive = false;
       this.elapsedTime = 0;
       this.driftPhase = 0;
+      this.solarState = LH.Simulation && LH.Simulation.SolarTracking
+        ? LH.Simulation.SolarTracking.getDayState(0)
+        : null;
+      this.illumState = null;
       this.moves = 0;
       this.undoStack = [];
       this.redoStack = [];
@@ -541,6 +549,9 @@
       if (this.mode === 'paused' || this.mode === 'victory') return;
 
       this.elapsedTime += dt;
+      if (LH.Simulation && LH.Simulation.SolarTracking) {
+        this.solarState = LH.Simulation.SolarTracking.getDayState(this.elapsedTime);
+      }
 
       // Update slow solar drift on Stage 7 (stabilizes smoothly toward target when Auto-Tracking is ON!)
       let sunMoved = false;
@@ -557,9 +568,9 @@
             } else {
               const speed = (s.drift.speed || 5) * 0.08;
               this.driftPhase += dt * speed;
-              const mid = (s.drift.minAngle + s.drift.maxAngle) * 0.5;
-              const amp = (s.drift.maxAngle - s.drift.minAngle) * 0.5;
-              s.angle = mid + Math.sin(this.driftPhase) * amp;
+              s.angle = LH.Simulation && LH.Simulation.SolarTracking
+                ? LH.Simulation.SolarTracking.computeSolarDriftAngle(s, this.driftPhase)
+                : ((s.drift.minAngle + s.drift.maxAngle) * 0.5 + Math.sin(this.driftPhase) * (s.drift.maxAngle - s.drift.minAngle) * 0.5);
               sunMoved = true;
             }
           }
@@ -619,6 +630,9 @@
         if (nowLocked) locked++;
       }
       this.lockedCount = locked;
+      if (LH.Simulation && LH.Simulation.SolarTracking) {
+        this.illumState = LH.Simulation.SolarTracking.validateIllumination(this.trace, this.scene, this.nodeProgress);
+      }
 
       // Campaign victory trigger (with brief resonant celebration beat)
       if (this.mode === 'playing' && nodes.length > 0 && locked === nodes.length) {
@@ -668,6 +682,8 @@
         hintOpticId: this.hintOpticId,
         trackingActive: this.trackingActive,
         relayTelemetry: this.relayTelemetry,
+        solarState: this.solarState,
+        illumState: this.illumState,
         sunHeld: this.sunHeld,
         sandboxTool: this.sandboxTool,
         pointerBoard: this.pointerBoard,

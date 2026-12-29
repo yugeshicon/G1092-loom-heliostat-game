@@ -258,6 +258,10 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.solar-clock-val {
+  color: var(--sunlight-warm);
+}
+
 .angle-pill {
   min-width: 52px;
   text-align: center;
