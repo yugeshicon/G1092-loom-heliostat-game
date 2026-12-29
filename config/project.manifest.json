@@ -2,8 +2,8 @@
   "code": "G1092",
   "title": "Loom Heliostat",
   "subtitle": "Sunlit Tapestry Weaving Loft & Solar-Mechanical Simulation",
-  "version": "0.8.0-phase08",
-  "phase": 8,
+  "version": "0.9.0-phase09",
+  "phase": 9,
   "totalPhases": 20,
   "theme": {
     "name": "Victorian Tapestry Weaving Loft",
@@ -56,9 +56,9 @@
     {
       "index": 1,
       "id": "first-light",
-      "title": "First Light",
+      "title": "The First Solar Loom",
       "chapter": "Chapter I",
-      "mechanics": ["mirror", "rotation", "warp-spools", "weave-lock"]
+      "mechanics": ["two-heliostats", "adjustable-sun", "moving-collector", "daily-illumination"]
     },
     {
       "index": 2,

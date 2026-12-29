@@ -207,9 +207,12 @@ def build_stages_mirror():
     return [
         {
             "id": "first-light",
-            "suns": [{"x": 200, "y": 200, "angle": 45, "color": "white"}],
-            "optics": [{"id": "m1", "type": "mirror", "x": 480, "y": 480, "angle": 72, "hintAngle": 22.5}],
-            "nodes": [{"id": "n1", "x": 740, "y": 480, "color": "white"}, {"id": "n2", "x": 990, "y": 480, "color": "white"}],
+            "suns": [{"x": 200, "y": 210, "angle": 0, "color": "white", "hintAngle": 0}],
+            "optics": [
+                {"id": "m1", "type": "mirror", "x": 540, "y": 210, "angle": 12, "hintAngle": 45},
+                {"id": "m2", "type": "mirror", "x": 540, "y": 500, "angle": 16, "hintAngle": 45},
+            ],
+            "nodes": [{"id": "n1", "x": 780, "y": 500, "color": "white"}, {"id": "n2", "x": 1010, "y": 500, "color": "white"}],
         },
         {
             "id": "shuttle-fold",

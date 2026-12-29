@@ -45,29 +45,39 @@
 
   const STAGES = [
     /* ----------------------------------------------------------------------
-       STAGE 1: First Light (Chapter I) — 1 Mirror, 2 White Spools
+       STAGE 1: The First Solar Loom (Chapter I — Phase 09)
+       Two interacting heliostats, adjustable sun dial, moving weft collector,
+       zero tangled warp threads, beginner-friendly medium introduction.
        ---------------------------------------------------------------------- */
     {
       id: 'first-light',
       chapter: 'Chapter I',
-      title: 'First Light',
-      parMoves: 3,
-      parTime: 25,
-      objective: 'Rotate the brass heliostat mirror so sunlight threads through both warp spools.',
+      title: 'The First Solar Loom',
+      difficulty: 'Medium',
+      hasTangledThreads: false,
+      dailyIllumGoal: 100,
+      parMoves: 5,
+      parTime: 40,
+      objective: 'Tip: Drag M1 (upper) to 45° to hit M2, then turn M2 to 45° so sunlight illuminates both warp collectors!',
+      tutorialSteps: [
+        '1. Drag M1 to redirect sunlight straight down into M2.',
+        '2. Drag M2 to send the beam East through both glowing spools.',
+        '3. Press T to toggle Solar Tracking or Space to hold the moving collector.'
+      ],
       tapestryLines: [
-        [200, 200, 480, 480], [480, 480, 990, 480],
-        [480, 260, 740, 480], [740, 260, 480, 480],
-        [740, 480, 990, 260], [740, 480, 990, 700]
+        [200, 210, 540, 210], [540, 210, 540, 500], [540, 500, 1010, 500],
+        [370, 210, 540, 355], [540, 355, 780, 500], [780, 280, 1010, 500]
       ],
       suns: [
-        { id: 'sun1', x: 200, y: 200, angle: 45, color: 'white', adjustable: false }
+        { id: 'sun1', x: 200, y: 210, angle: 0, color: 'white', adjustable: true, minAngle: -16, maxAngle: 16, hintAngle: 0 }
       ],
       optics: [
-        { id: 'm1', type: 'mirror', x: 480, y: 480, angle: 72, hintAngle: 22.5, rotatable: true }
+        { id: 'm1', type: 'mirror', x: 540, y: 210, angle: 12, hintAngle: 45, rotatable: true },
+        { id: 'm2', type: 'mirror', x: 540, y: 500, angle: 16, hintAngle: 45, rotatable: true }
       ],
       nodes: [
-        { id: 'n1', x: 740, y: 480, color: 'white' },
-        { id: 'n2', x: 990, y: 480, color: 'white' }
+        { id: 'n1', x: 780, y: 500, color: 'white' },
+        { id: 'n2', x: 1010, y: 500, color: 'white', collectorMotion: { axis: 'y', amp: 12, speed: 0.95 } }
       ]
     },
 

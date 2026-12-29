@@ -443,7 +443,9 @@
       const note = stars === 3
         ? 'Flawless alignment — woven cleanly under par without hints!'
         : (usedHint ? 'Tapestry locked! Replay without hints to earn the third shuttle.' : 'Every warp thread locked in radiant harmony.');
-      $('victory-note').textContent = note;
+      const syncHits = this.game.shuttleSync ? this.game.shuttleSync.syncHits : 0;
+      const clock = this.game.solarState ? this.game.solarState.clockLabel : '12:00';
+      $('victory-note').textContent = `${note} (Daily Illum 100% · ${clock} · ${syncHits} Syncs)`;
 
       const isLast = this.game.stageIndex >= LH.Levels.STAGES.length - 1;
       $('btn-next-stage').textContent = isLast ? 'Open Free Atelier' : 'Next Tapestry';
