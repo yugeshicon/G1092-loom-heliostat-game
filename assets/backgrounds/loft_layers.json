@@ -1,0 +1,18 @@
+{
+  "environment": "Victorian Tapestry Weaving Loft",
+  "logicalSize": { "width": 1280, "height": 800 },
+  "layers": [
+    { "id": "deep-teal-cloth", "parallax": 0.0, "source": "LH.Textures.getLinenPattern" },
+    { "id": "arched-windows", "parallax": 10, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "sunlight-shafts", "parallax": 7, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "wooden-floor", "parallax": 5, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "textile-machinery-gears", "parallax": 12, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "hanging-banners", "parallax": 8, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "walnut-rafters", "parallax": 4, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "margin-shuttle-tracks", "parallax": 0, "source": "LH.LoftEnvironment.drawBackdrop" },
+    { "id": "walnut-damask-frame", "parallax": 0, "source": "LH.Renderer.drawBrassFrame" },
+    { "id": "mirror-mounts", "parallax": 0, "source": "LH.LoftEnvironment.drawMirrorMounts" },
+    { "id": "collector-stations", "parallax": 0, "source": "LH.LoftEnvironment.drawCollectorStations" },
+    { "id": "floating-dust-motes", "parallax": 0, "source": "LH.Particles.render" }
+  ]
+}
