@@ -221,6 +221,21 @@ html, body {
   min-width: 38px;
 }
 
+.relay-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid rgba(209, 169, 78, 0.35);
+  white-space: nowrap;
+}
+.relay-open { background: rgba(36, 22, 15, 0.72); color: var(--cream-muted); }
+.relay-blocked { background: rgba(156, 45, 53, 0.68); border-color: #f08d95; color: #fde4e6; }
+.relay-linked { background: rgba(20, 60, 66, 0.9); border-color: var(--gold-bright); color: var(--sunlight); }
+.relay-locked { background: rgba(37, 130, 94, 0.85); border-color: #7bf0c1; color: #e6fff4; }
+
 .hud-stat {
   display: flex;
   flex-direction: column;

@@ -349,6 +349,18 @@
       $('hud-progress-fill').style.width = pct + '%';
       $('hud-progress-text').textContent = `${lit} / ${total}`;
 
+      // Live Shuttle-Weft inter-heliostat transmission pill
+      const rp = $('hud-relay-pill');
+      if (rp) {
+        const tel = g.relayTelemetry;
+        const st = tel ? tel.status : 'open';
+        rp.className = `relay-pill relay-${st}`;
+        if (st === 'locked') rp.textContent = 'WOVEN';
+        else if (st === 'linked') rp.textContent = tel.linkedCount > 0 ? `LINK ×${tel.linkedCount}` : `${pct}% LIT`;
+        else if (st === 'blocked') rp.textContent = 'BLOCKED';
+        else rp.textContent = 'OPEN';
+      }
+
       $('hud-timer').textContent = formatTime(g.elapsedTime);
       $('hud-moves').textContent = String(g.moves || 0);
 

@@ -406,6 +406,11 @@
 
     recomputeOptics() {
       this.trace = LH.Optics.traceScene(this.scene);
+      if (LH.Simulation && LH.Simulation.ShuttleWeft) {
+        this.relayTelemetry = LH.Simulation.ShuttleWeft.evaluateTransmission(this.trace, this.scene);
+      } else {
+        this.relayTelemetry = null;
+      }
     }
 
     /* ---------------- Free-Loom Atelier Sandbox ---------------- */
@@ -560,6 +565,12 @@
           }
         }
       }
+      // Advance moving weft collectors & automated shuttle mounts (paused when Hold Sun is active)
+      if (LH.Simulation && LH.Simulation.ShuttleWeft) {
+        if (LH.Simulation.ShuttleWeft.updateMotion(this.scene, dt, !!this.sunHeld)) {
+          sunMoved = true;
+        }
+      }
       if (sunMoved) this.recomputeOptics();
 
       // Auto-dismiss hint chalk outline once the hinted optic is aligned!
@@ -656,6 +667,7 @@
         hoverId: this.hoverId,
         hintOpticId: this.hintOpticId,
         trackingActive: this.trackingActive,
+        relayTelemetry: this.relayTelemetry,
         sunHeld: this.sunHeld,
         sandboxTool: this.sandboxTool,
         pointerBoard: this.pointerBoard,

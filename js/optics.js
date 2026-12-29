@@ -157,7 +157,32 @@
         }
       }
 
-      // Emit visible beam segment
+      // Check which tapestry weave nodes this segment threads through (beams pass right through nodes!)
+      let hitAnyNode = false;
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        const r = (node.radius || LH.OPTIC_RADIUS.node) + 2;
+        const nh = M.rayHitsCircleWithin(ray.ox, ray.oy, ray.dx, ray.dy, best.t, node.x, node.y, r);
+        if (nh) {
+          hitAnyNode = true;
+          nodeBits.set(node.id, nodeBits.get(node.id) | ray.color);
+          nodeRays.get(node.id).push(ray.color);
+        }
+      }
+
+      // Compute realistic incidence angle relative to surface normal (0..90 deg)
+      let incidenceDeg = null;
+      if (best.kind !== 'wall') {
+        const nd = Math.min(1, Math.max(0, Math.abs(ray.dx * best.nx + ray.dy * best.ny)));
+        incidenceDeg = M.radToDeg(Math.acos(nd));
+      }
+
+      // Classify light transmission outcome for clear visual feedback
+      let transmission = 'missed';
+      if (best.kind === 'pillar') transmission = 'blocked';
+      else if (best.kind !== 'wall' || hitAnyNode) transmission = 'success';
+
+      // Emit enriched beam segment
       segments.push({
         x1: ray.ox,
         y1: ray.oy,
@@ -168,26 +193,30 @@
         length: best.t,
         color: ray.color,
         intensity: ray.intensity,
-        depth: ray.depth
+        depth: ray.depth,
+        fromSun: ray.fromSun || null,
+        fromOpticId: ray.ignoreId || null,
+        hitKind: best.kind,
+        hitOpticId: best.optic ? best.optic.id : null,
+        hitNode: hitAnyNode,
+        incidenceDeg: incidenceDeg,
+        transmission: transmission
       });
 
-      // Check which tapestry weave nodes this segment threads through (beams pass right through nodes!)
-      for (let i = 0; i < nodes.length; i++) {
-        const node = nodes[i];
-        const r = (node.radius || LH.OPTIC_RADIUS.node) + 2;
-        const nh = M.rayHitsCircleWithin(ray.ox, ray.oy, ray.dx, ray.dy, best.t, node.x, node.y, r);
-        if (nh) {
-          nodeBits.set(node.id, nodeBits.get(node.id) | ray.color);
-          nodeRays.get(node.id).push(ray.color);
-        }
-      }
-
       if (best.kind === 'wall') {
-        hits.push({ x: best.x, y: best.y, color: ray.color, kind: 'wall' });
+        hits.push({ x: best.x, y: best.y, color: ray.color, kind: 'wall', transmission: transmission });
         continue;
       }
 
-      hits.push({ x: best.x, y: best.y, color: ray.color, kind: best.kind, opticId: best.optic.id });
+      hits.push({
+        x: best.x,
+        y: best.y,
+        color: ray.color,
+        kind: best.kind,
+        opticId: best.optic.id,
+        incidenceDeg: incidenceDeg,
+        transmission: transmission
+      });
 
       if (ray.depth >= LH.WEAVE.MAX_BOUNCES) continue;
 

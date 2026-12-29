@@ -182,9 +182,12 @@
         this.drawNode(ctx, node, ns, prog, locked, t, showGlyphs, quality);
       }
 
-      // Optical hit flares
+      // Optical hit flares + successful/blocked/missed transmission feedback
       if (quality !== 'low') {
         this.drawHitFlares(ctx, trace.hits, t);
+      }
+      if (state.relayTelemetry && state.relayTelemetry.relayLinks.length > 0) {
+        this.drawRelayBadges(ctx, state.relayTelemetry.relayLinks, t);
       }
 
       // Interactive optics
@@ -536,12 +539,14 @@
 
     drawHitFlares(ctx, hits, t) {
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
       const pulse = 0.86 + 0.14 * Math.sin(t * 7);
       for (let i = 0; i < hits.length; i++) {
         const h = hits[i];
         const col = LH.COLORS[h.color] || LH.COLORS[7];
         const r = h.kind === 'wall' ? 12 : 16;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         const g = ctx.createRadialGradient(h.x, h.y, 1, h.x, h.y, r * pulse);
         g.addColorStop(0, col.core);
         g.addColorStop(0.4, `rgba(${col.rgb[0]}, ${col.rgb[1]}, ${col.rgb[2]}, 0.55)`);
@@ -550,6 +555,60 @@
         ctx.beginPath();
         ctx.arc(h.x, h.y, r * pulse, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+
+        // Explicit visual transmission feedback: blocked (red X ring) vs missed (dashed reticle)
+        if (h.transmission === 'blocked') {
+          ctx.strokeStyle = 'rgba(194, 65, 75, 0.92)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, 9 * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(h.x - 4, h.y - 4);
+          ctx.lineTo(h.x + 4, h.y + 4);
+          ctx.moveTo(h.x + 4, h.y - 4);
+          ctx.lineTo(h.x - 4, h.y + 4);
+          ctx.stroke();
+        } else if (h.transmission === 'missed') {
+          ctx.strokeStyle = 'rgba(245, 235, 214, 0.34)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+      ctx.restore();
+    }
+
+    drawRelayBadges(ctx, links, t) {
+      ctx.save();
+      const pulse = 0.78 + 0.22 * Math.sin(t * 4);
+      for (let i = 0; i < links.length; i++) {
+        const lk = links[i];
+        const mx = (lk.x1 + lk.x2) * 0.5;
+        const my = (lk.y1 + lk.y2) * 0.5;
+        const label = lk.incidenceDeg != null
+          ? `${lk.from.toUpperCase()}→${lk.to.toUpperCase()} · ${Math.round(lk.incidenceDeg)}°`
+          : `${lk.from.toUpperCase()}→${lk.to.toUpperCase()}`;
+
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = 'rgba(13, 40, 45, 0.88)';
+        ctx.strokeStyle = 'rgba(240, 210, 133, 0.72)';
+        ctx.lineWidth = 1.1;
+        const tw = Math.max(66, label.length * 6.2 + 12);
+        ctx.beginPath();
+        ctx.roundRect(mx - tw * 0.5, my - 10, tw, 18, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff2c6';
+        ctx.font = '700 9.5px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my - 0.5);
       }
       ctx.restore();
     }
