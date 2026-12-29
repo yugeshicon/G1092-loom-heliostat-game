@@ -590,9 +590,14 @@
           }
         }
       }
-      // Advance moving weft collectors & automated shuttle mounts (paused when Hold Sun is active)
+      // Advance moving weft collectors, shuttle mounts & active tangled warp threads
       if (LH.Simulation && LH.Simulation.ShuttleWeft) {
         if (LH.Simulation.ShuttleWeft.updateMotion(this.scene, dt, !!this.sunHeld)) {
+          sunMoved = true;
+        }
+      }
+      if (LH.Simulation && LH.Simulation.TangledThreads) {
+        if (LH.Simulation.TangledThreads.updateThreads(this.scene, dt, !!this.sunHeld)) {
           sunMoved = true;
         }
       }

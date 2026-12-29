@@ -35,7 +35,7 @@ def main():
         check(tok in opt, f"js/optics.js emits {tok}")
 
     lv = (ROOT / "js" / "levels.js").read_text(encoding="utf-8")
-    check("collectorMotion" in lv and "shuttle-fold" in lv and "x1: 580, y1: 580, x2: 700, y2: 580" in lv,
+    check("collectorMotion" in lv and "shuttle-fold" in lv and "rail:" in lv,
           "Stage 2 (shuttle-fold) configures movable mount & moving weft collector")
 
     html = (ROOT / "index.html").read_text(encoding="utf-8")

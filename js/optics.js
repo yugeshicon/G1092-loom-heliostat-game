@@ -157,6 +157,19 @@
         }
       }
 
+      // Check active tangled warp thread barriers (block light cleanly as textile hazard!)
+      const tangled = scene.tangledThreads || [];
+      for (let i = 0; i < tangled.length; i++) {
+        const th = tangled[i];
+        const hit = M.raySegmentIntersect(ray.ox, ray.oy, ray.dx, ray.dy, th.x1, th.y1, th.x2, th.y2, 1.5);
+        if (hit && hit.t < best.t) {
+          const sx = th.x2 - th.x1;
+          const sy = th.y2 - th.y1;
+          const sl = Math.hypot(sx, sy) || 1;
+          best = { t: hit.t, x: hit.x, y: hit.y, kind: 'tangle', optic: th, nx: -sy / sl, ny: sx / sl };
+        }
+      }
+
       // Check which tapestry weave nodes this segment threads through (beams pass right through nodes!)
       let hitAnyNode = false;
       for (let i = 0; i < nodes.length; i++) {
@@ -179,7 +192,7 @@
 
       // Classify light transmission outcome for clear visual feedback
       let transmission = 'missed';
-      if (best.kind === 'pillar') transmission = 'blocked';
+      if (best.kind === 'pillar' || best.kind === 'tangle') transmission = 'blocked';
       else if (best.kind !== 'wall' || hitAnyNode) transmission = 'success';
 
       // Emit enriched beam segment
@@ -220,7 +233,7 @@
 
       if (ray.depth >= LH.WEAVE.MAX_BOUNCES) continue;
 
-      if (best.kind === 'pillar') {
+      if (best.kind === 'pillar' || best.kind === 'tangle') {
         continue; // Absorbed cleanly
       }
 

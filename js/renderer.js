@@ -160,6 +160,11 @@
         if (optics[i].rail) this.drawRail(ctx, optics[i].rail);
       }
 
+      // Active Tangled Warp Thread hazards
+      if (state.scene.tangledThreads && state.scene.tangledThreads.length > 0) {
+        this.drawTangledThreads(ctx, state.scene.tangledThreads, t);
+      }
+
       // Hint chalk draft (if active)
       if (state.hintOpticId) {
         this.drawHintDraft(ctx, state, t);
@@ -1201,6 +1206,56 @@
       ctx.font = '700 8.5px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(inSync ? 'SYNC ×2.4' : (sy.dir > 0 ? '→' : '←'), sy.x, sy.y - 12);
+      ctx.restore();
+    }
+
+    drawTangledThreads(ctx, threads, t) {
+      ctx.save();
+      for (let i = 0; i < threads.length; i++) {
+        const th = threads[i];
+        const dx = th.x2 - th.x1;
+        const dy = th.y2 - th.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        // Soft warning aura
+        ctx.strokeStyle = 'rgba(194, 65, 75, 0.28)';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(th.x1, th.y1);
+        ctx.lineTo(th.x2, th.y2);
+        ctx.stroke();
+
+        // Braided tangled textile-red warp cords
+        for (let strand = -1; strand <= 1; strand++) {
+          ctx.strokeStyle = strand === 0 ? '#ff8b94' : '#9c2d35';
+          ctx.lineWidth = strand === 0 ? 2.2 : 2.6;
+          ctx.beginPath();
+          const steps = 16;
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps;
+            const wave = Math.sin(u * Math.PI * 5 + t * 5 + strand * 2.1 + i) * 5.2;
+            const px = th.x1 + dx * u + nx * wave;
+            const py = th.y1 + dy * u + ny * wave;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Brass anchor clamps at both ends
+        [[th.x1, th.y1], [th.x2, th.y2]].forEach(function (pt) {
+          ctx.fillStyle = '#3a2417';
+          ctx.strokeStyle = '#d1a94e';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
       ctx.restore();
     }
 

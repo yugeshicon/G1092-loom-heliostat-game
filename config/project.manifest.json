@@ -2,8 +2,8 @@
   "code": "G1092",
   "title": "Loom Heliostat",
   "subtitle": "Sunlit Tapestry Weaving Loft & Solar-Mechanical Simulation",
-  "version": "0.10.0-phase10",
-  "phase": 10,
+  "version": "0.11.0-phase11",
+  "phase": 11,
   "totalPhases": 20,
   "theme": {
     "name": "Victorian Tapestry Weaving Loft",
@@ -63,9 +63,9 @@
     {
       "index": 2,
       "id": "shuttle-fold",
-      "title": "Shuttle Fold",
+      "title": "The Tangled Weaving Loft",
       "chapter": "Chapter I",
-      "mechanics": ["multi-mirror", "reflection-chain", "obsidian-pillars", "warp-spools"]
+      "mechanics": ["splitter", "three-mirrors", "extended-rail", "tangled-warp-threads", "moving-collector"]
     }
   ],
   "directories": {

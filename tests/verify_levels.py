@@ -150,6 +150,11 @@ def trace(stage):
                 if h and h[0] < best[0]:
                     best = (h[0], h[1], h[2], tp, op, h[3], h[4])
 
+        for th in stage.get("tangledThreads", []):
+            h = ray_seg(ox, oy, dx, dy, th["x1"], th["y1"], th["x2"], th["y2"], 1.5)
+            if h and h[0] < best[0]:
+                best = (h[0], h[1], h[2], "pillar", th, 0.0, 1.0)
+
         t_max, hx, hy, kind, op, nx, ny = best
         for n in stage["nodes"]:
             r = n.get("radius", 24) + 2
@@ -216,17 +221,24 @@ def build_stages_mirror():
         },
         {
             "id": "shuttle-fold",
-            "suns": [{"x": 190, "y": 210, "angle": 0, "color": "white"}],
+            "suns": [{"x": 170, "y": 195, "angle": 0, "color": "white"}],
+            "tangledThreads": [
+                {"x1": 440, "y1": 280, "x2": 440, "y2": 475},
+                {"x1": 720, "y1": 490, "x2": 960, "y2": 490},
+            ],
             "optics": [
-                {"id": "m1", "type": "mirror", "x": 640, "y": 210, "angle": 12, "hintAngle": 45},
-                {"id": "m2", "type": "mirror", "x": 640, "y": 580, "angle": 95, "hintAngle": 135},
-                {"id": "p1", "type": "pillar", "x": 420, "y": 390, "radius": 36},
-                {"id": "p2", "type": "pillar", "x": 860, "y": 390, "radius": 36},
+                {"id": "s1", "type": "splitter", "x": 340, "y": 195, "angle": 8, "hintAngle": 45},
+                {"id": "m1", "type": "mirror", "x": 540, "y": 195, "angle": 12, "hintAngle": 45},
+                {"id": "m2", "type": "mirror", "x": 540, "y": 560, "angle": 95, "hintX": 540, "hintY": 560, "hintAngle": 135},
+                {"id": "m3", "type": "mirror", "x": 220, "y": 560, "angle": 14, "hintAngle": 45},
+                {"id": "p1", "type": "pillar", "x": 680, "y": 360, "radius": 34},
+                {"id": "p2", "type": "pillar", "x": 880, "y": 290, "radius": 34},
             ],
             "nodes": [
-                {"id": "n1", "x": 640, "y": 395, "color": "white"},
-                {"id": "n2", "x": 420, "y": 580, "color": "white"},
-                {"id": "n3", "x": 230, "y": 580, "color": "white"},
+                {"id": "n1", "x": 540, "y": 350, "color": "white"},
+                {"id": "n2", "x": 340, "y": 560, "color": "white"},
+                {"id": "n3", "x": 220, "y": 355, "color": "white"},
+                {"id": "n4", "x": 340, "y": 390, "color": "white"},
             ],
         },
         {

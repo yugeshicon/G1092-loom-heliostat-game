@@ -82,36 +82,48 @@
     },
 
     /* ----------------------------------------------------------------------
-       STAGE 2: The Shuttle Fold (Chapter I) — 2 Mirrors, Obsidian Pillars
+       STAGE 2: The Tangled Weaving Loft (Chapter I — Phase 11)
+       3 Mirrors + 1 Splitter, Extended Rail, Moving Collectors & Active
+       Tangled Warp Threads guarding the central loom lanes.
        ---------------------------------------------------------------------- */
     {
       id: 'shuttle-fold',
       chapter: 'Chapter I',
-      title: 'Shuttle Fold',
-      parMoves: 5,
-      parTime: 40,
-      objective: 'Chain two heliostats to fold the beam around the obsidian pillars and lock all three spools.',
+      title: 'The Tangled Weaving Loft',
+      difficulty: 'Challenging',
+      hasTangledThreads: true,
+      dailyIllumGoal: 100,
+      parMoves: 9,
+      parTime: 70,
+      objective: 'Route sunlight past active tangled warp threads using the splitter and three heliostats.',
       tapestryLines: [
-        [190, 210, 640, 210], [640, 210, 640, 580], [640, 580, 220, 580],
-        [220, 580, 420, 390], [420, 390, 640, 210], [640, 390, 860, 390]
+        [170, 195, 540, 195], [540, 195, 540, 560], [540, 560, 220, 560],
+        [220, 560, 220, 355], [340, 195, 340, 560], [680, 360, 880, 290]
       ],
       suns: [
-        { id: 'sun1', x: 190, y: 210, angle: 0, color: 'white', adjustable: false }
+        { id: 'sun1', x: 170, y: 195, angle: 0, color: 'white', adjustable: false }
+      ],
+      tangledThreads: [
+        { id: 'tw1', x1: 440, y1: 280, x2: 440, y2: 475, swayAmp: 6, speed: 1.7, phase: 0.0 },
+        { id: 'tw2', x1: 720, y1: 490, x2: 960, y2: 490, swayAxis: 'y', swayAmp: 5, speed: 1.4, phase: 1.2 }
       ],
       optics: [
-        { id: 'm1', type: 'mirror', x: 640, y: 210, angle: 12, hintAngle: 45, rotatable: true },
+        { id: 's1', type: 'splitter', x: 340, y: 195, angle: 8, hintAngle: 45, rotatable: true },
+        { id: 'm1', type: 'mirror', x: 540, y: 195, angle: 12, hintAngle: 45, rotatable: true },
         {
-          id: 'm2', type: 'mirror', x: 640, y: 580, angle: 95,
-          hintX: 640, hintY: 580, hintAngle: 135, rotatable: true,
-          rail: { x1: 580, y1: 580, x2: 700, y2: 580 }
+          id: 'm2', type: 'mirror', x: 540, y: 560, angle: 95,
+          hintX: 540, hintY: 560, hintAngle: 135, rotatable: true,
+          rail: { x1: 450, y1: 560, x2: 670, y2: 560 }
         },
-        { id: 'p1', type: 'pillar', x: 420, y: 390, radius: 36, rotatable: false },
-        { id: 'p2', type: 'pillar', x: 860, y: 390, radius: 36, rotatable: false }
+        { id: 'm3', type: 'mirror', x: 220, y: 560, angle: 14, hintAngle: 45, rotatable: true },
+        { id: 'p1', type: 'pillar', x: 680, y: 360, radius: 34, rotatable: false },
+        { id: 'p2', type: 'pillar', x: 880, y: 290, radius: 34, rotatable: false }
       ],
       nodes: [
-        { id: 'n1', x: 640, y: 395, color: 'white' },
-        { id: 'n2', x: 420, y: 580, color: 'white' },
-        { id: 'n3', x: 230, y: 580, color: 'white', collectorMotion: { axis: 'y', amp: 14, speed: 1.05 } }
+        { id: 'n1', x: 540, y: 350, color: 'white' },
+        { id: 'n2', x: 340, y: 560, color: 'white' },
+        { id: 'n3', x: 220, y: 355, color: 'white', collectorMotion: { axis: 'x', amp: 11, speed: 1.15 } },
+        { id: 'n4', x: 340, y: 390, color: 'white' }
       ]
     },
 
