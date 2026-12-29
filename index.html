@@ -306,6 +306,25 @@
               <span id="victory-par" class="vstat-value">0</span>
             </div>
           </div>
+          <div class="victory-stats victory-perf-grid" aria-label="Simulation performance summary">
+            <div class="vstat">
+              <span class="vstat-label">ILLUM TIME</span>
+              <span id="victory-illum-time" class="vstat-value">0.0s</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">ACCURACY</span>
+              <span id="victory-accuracy" class="vstat-value">0%</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">COLLECTORS</span>
+              <span id="victory-collectors" class="vstat-value">0/0</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">RESULT</span>
+              <span id="victory-grade" class="vstat-value victory-grade-val">ARTISAN</span>
+            </div>
+          </div>
+          <div id="victory-achievements" class="victory-achievements hidden" aria-live="polite"></div>
           <p id="victory-note" class="victory-note">Every warp thread locked in radiant harmony.</p>
           <div class="modal-stack">
             <button id="btn-next-stage" class="primary-brass-btn">Next Tapestry</button>
@@ -414,6 +433,7 @@
   <script src="js/simulation/shuttle_weft.js"></script>
   <script src="js/simulation/solar_tracking.js"></script>
   <script src="js/simulation/shuttle_sync.js"></script>
+  <script src="js/simulation/telemetry.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/particles.js"></script>
   <script src="js/loft_environment.js"></script>

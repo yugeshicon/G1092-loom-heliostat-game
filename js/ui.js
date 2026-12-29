@@ -417,22 +417,47 @@
         $('solar-hold-label').textContent = g.sunHeld ? 'Resume Sun' : 'Hold Sun';
       }
 
-      // Objective ribbon text
+      // Objective ribbon text (progressively teaches Level 1 mechanics step-by-step!)
       const objEl = $('hud-objective-text');
       if (objEl) {
         if (isSb) {
           objEl.textContent = 'Select a tool below to place, rotate, or remove mirrors, splitters, prisms, filters, nodes, and pillars.';
+        } else if (g.currentStage && Array.isArray(g.currentStage.tutorialSteps) && g.currentStage.tutorialSteps.length >= 3) {
+          const linked = g.relayTelemetry && g.relayTelemetry.linkedCount > 0;
+          const litAny = g.trace && g.trace.litCount > 0;
+          if (!linked) objEl.textContent = g.currentStage.tutorialSteps[0];
+          else if (!litAny) objEl.textContent = g.currentStage.tutorialSteps[1];
+          else objEl.textContent = g.currentStage.tutorialSteps[2];
         } else if (g.currentStage) {
           objEl.textContent = g.currentStage.objective;
         }
       }
     }
 
-    showVictory(stage, stars, timeSec, moves, usedHint) {
+    showVictory(stage, stars, timeSec, moves, usedHint, summary, unlockedAchievements) {
       $('victory-heading').textContent = stage.title;
       $('victory-time').textContent = formatTime(timeSec);
       $('victory-moves').textContent = String(moves);
       $('victory-par').textContent = String(stage.parMoves);
+
+      if (summary) {
+        $('victory-illum-time').textContent = `${summary.totalIllumSec.toFixed(1)}s`;
+        $('victory-accuracy').textContent = `${summary.trackingAccuracyPct}%`;
+        $('victory-collectors').textContent = `${summary.collectorLit}/${summary.collectorTotal} · ${summary.collectorPerfPct}%`;
+        $('victory-grade').textContent = summary.overallGrade;
+      }
+
+      const achBox = $('victory-achievements');
+      if (achBox) {
+        const list = unlockedAchievements || [];
+        if (list.length > 0) {
+          achBox.innerHTML = list.map((a) => `<span class="ach-badge" title="${a.desc}">✦ ${a.title}</span>`).join('');
+          achBox.classList.remove('hidden');
+        } else {
+          achBox.innerHTML = '';
+          achBox.classList.add('hidden');
+        }
+      }
 
       let sHtml = '';
       for (let i = 0; i < 3; i++) {

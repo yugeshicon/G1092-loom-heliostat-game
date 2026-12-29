@@ -10,6 +10,7 @@
   const DEFAULT_DATA = {
     unlockedStage: 0,
     stages: {}, // stageId -> { stars, bestTime, bestMoves, completed }
+    achievements: {}, // achievementId -> true
     settings: {
       volume: 0.7,
       muted: false,
@@ -25,6 +26,7 @@
     return {
       unlockedStage: DEFAULT_DATA.unlockedStage,
       stages: {},
+      achievements: {},
       settings: Object.assign({}, DEFAULT_DATA.settings)
     };
   }
@@ -37,6 +39,7 @@
       return {
         unlockedStage: typeof parsed.unlockedStage === 'number' ? parsed.unlockedStage : 0,
         stages: parsed.stages && typeof parsed.stages === 'object' ? parsed.stages : {},
+        achievements: parsed.achievements && typeof parsed.achievements === 'object' ? parsed.achievements : {},
         settings: Object.assign({}, DEFAULT_DATA.settings, parsed.settings || {})
       };
     } catch (_err) {

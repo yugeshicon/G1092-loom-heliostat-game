@@ -54,6 +54,10 @@
       this.shuttleSync = LH.Simulation && LH.Simulation.ShuttleSync
         ? LH.Simulation.ShuttleSync.createState()
         : null;
+      this.telemetry = LH.Simulation && LH.Simulation.Telemetry
+        ? LH.Simulation.Telemetry.createSession()
+        : null;
+      this.lastUnlocks = [];
       this.moves = 0;
       this.undoStack = [];
       this.redoStack = [];
@@ -133,6 +137,10 @@
       this.shuttleSync = LH.Simulation && LH.Simulation.ShuttleSync
         ? LH.Simulation.ShuttleSync.createState()
         : null;
+      this.telemetry = LH.Simulation && LH.Simulation.Telemetry
+        ? LH.Simulation.Telemetry.createSession()
+        : null;
+      this.lastUnlocks = [];
       this.moves = 0;
       this.undoStack = [];
       this.redoStack = [];
@@ -658,6 +666,26 @@
       if (LH.Simulation && LH.Simulation.SolarTracking) {
         this.illumState = LH.Simulation.SolarTracking.validateIllumination(this.trace, this.scene, this.nodeProgress);
       }
+      if (LH.Simulation && LH.Simulation.Telemetry && this.telemetry) {
+        LH.Simulation.Telemetry.stepSession(this.telemetry, dt, this.trace, this.relayTelemetry, this.shuttleSync);
+        const liveUnlocks = LH.Simulation.Telemetry.checkUnlocks(this.saveData.achievements, {
+          lockedCount: this.lockedCount,
+          relayLinked: !!(this.relayTelemetry && this.relayTelemetry.linkedCount > 0),
+          syncHit: !!(this.shuttleSync && this.shuttleSync.syncHits > 0),
+          trackingAccuracyPct: 0,
+          usedHint: this.usedHint,
+          won: false
+        });
+        if (liveUnlocks.length > 0) {
+          this.saveState();
+          liveUnlocks.forEach((a) => {
+            this.lastUnlocks.push(a);
+            this.ui.toast(`Achievement Unlocked: ${a.title}`);
+            LH.Audio.playSoftChime(6);
+            if (LH.Utils && LH.Utils.A11y) LH.Utils.A11y.announce(`Achievement unlocked: ${a.title}`);
+          });
+        }
+      }
 
       // Campaign victory trigger (with brief resonant celebration beat)
       if (this.mode === 'playing' && nodes.length > 0 && locked === nodes.length) {
@@ -687,9 +715,24 @@
       if (!this.usedHint || this.moves <= Math.ceil(st.parMoves * 1.6)) stars = 2;
       if (!this.usedHint && this.moves <= st.parMoves) stars = 3;
 
+      let summary = null;
+      let newlyUnlocked = this.lastUnlocks.slice();
+      if (LH.Simulation && LH.Simulation.Telemetry) {
+        summary = LH.Simulation.Telemetry.getSummary(this.telemetry, this.trace, stars, this.usedHint);
+        const winUnlocks = LH.Simulation.Telemetry.checkUnlocks(this.saveData.achievements, {
+          lockedCount: this.lockedCount,
+          relayLinked: !!(this.relayTelemetry && this.relayTelemetry.linkedCount > 0),
+          syncHit: !!(this.shuttleSync && this.shuttleSync.syncHits > 0),
+          trackingAccuracyPct: summary.trackingAccuracyPct,
+          usedHint: this.usedHint,
+          won: true
+        });
+        winUnlocks.forEach((a) => newlyUnlocked.push(a));
+      }
+
       LH.Storage.recordStageWin(this.saveData, this.stageIndex, st.id, stars, this.elapsedTime, this.moves);
       this.ui.updateHud();
-      this.ui.showVictory(st, stars, this.elapsedTime, this.moves, this.usedHint);
+      this.ui.showVictory(st, stars, this.elapsedTime, this.moves, this.usedHint, summary, newlyUnlocked);
     }
 
     render() {

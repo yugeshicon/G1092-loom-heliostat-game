@@ -2,8 +2,8 @@
   "code": "G1092",
   "title": "Loom Heliostat",
   "subtitle": "Sunlit Tapestry Weaving Loft & Solar-Mechanical Simulation",
-  "version": "0.9.0-phase09",
-  "phase": 9,
+  "version": "0.10.0-phase10",
+  "phase": 10,
   "totalPhases": 20,
   "theme": {
     "name": "Victorian Tapestry Weaving Loft",
