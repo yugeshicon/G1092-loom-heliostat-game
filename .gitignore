@@ -1,0 +1,18 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python test caches
+__pycache__/
+*.py[cod]
+
+# Temporary logs & build artifacts
+*.log
+tmp/
+dist/
+coverage/

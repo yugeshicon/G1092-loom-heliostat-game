@@ -1,0 +1,64 @@
+{
+  "code": "G1092",
+  "title": "Loom Heliostat",
+  "subtitle": "Sunlit Tapestry Weaving Loft & Solar-Mechanical Simulation",
+  "version": "0.1.0-phase01",
+  "phase": 1,
+  "totalPhases": 20,
+  "entry": "index.html",
+  "runtime": {
+    "buildRequired": false,
+    "renderer": "HTML5 Canvas2D",
+    "audio": "Web Audio API (procedural)",
+    "persistence": "localStorage",
+    "targetFps": 60,
+    "maxDeltaSeconds": 0.05
+  },
+  "board": {
+    "logicalWidth": 1280,
+    "logicalHeight": 800,
+    "framePadding": 44,
+    "gridStep": 80
+  },
+  "spectralBitmasks": {
+    "amber": 1,
+    "cyan": 2,
+    "rose": 4,
+    "emerald": 3,
+    "sunset": 5,
+    "violet": 6,
+    "white": 7
+  },
+  "corePlayableLevels": [
+    {
+      "index": 1,
+      "id": "first-light",
+      "title": "First Light",
+      "chapter": "Chapter I",
+      "mechanics": ["mirror", "rotation", "warp-spools", "weave-lock"]
+    },
+    {
+      "index": 2,
+      "id": "shuttle-fold",
+      "title": "Shuttle Fold",
+      "chapter": "Chapter I",
+      "mechanics": ["multi-mirror", "reflection-chain", "obsidian-pillars", "warp-spools"]
+    }
+  ],
+  "directories": {
+    "html": ".",
+    "css": "css",
+    "scripts": "js",
+    "uiComponents": "js/ui",
+    "simulation": "js/simulation",
+    "levelConfigs": "js/levels",
+    "utilities": "js/utils",
+    "assets": "assets",
+    "sprites": "assets/sprites",
+    "audio": "assets/audio",
+    "backgrounds": "assets/backgrounds",
+    "docs": "docs",
+    "config": "config",
+    "tests": "tests"
+  }
+}
