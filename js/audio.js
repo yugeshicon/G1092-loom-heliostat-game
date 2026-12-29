@@ -382,6 +382,29 @@
   }
 
   /**
+   * Gentle descending sunset chime when daylight expires before tapestry completion.
+   */
+  function playFailure() {
+    const c = ensureContext();
+    if (!c || muted) return;
+    const now = c.currentTime;
+    [329.63, 293.66, 220.0].forEach(function (freq, i) {
+      const t = now + i * 0.16;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.75);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + 0.8);
+    });
+  }
+
+  /**
    * UI button press feedback.
    */
   function playUiClick() {
@@ -417,6 +440,7 @@
     playSoftChime,
     playShuttleBeat,
     playVictory,
+    playFailure,
     playUiClick
   };
 })(window);

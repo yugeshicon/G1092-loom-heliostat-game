@@ -370,6 +370,42 @@
         </div>
       </section>
 
+      <!-- GAME OVER / DUSK FAILURE OVERLAY (Phase 17) -->
+      <section id="overlay-gameover" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-heading">
+        <div class="modal-panel modal-compact gameover-panel">
+          <div class="modal-eyebrow fail-eyebrow">DAYLIGHT EXPIRED</div>
+          <h2 id="gameover-heading" class="modal-title">Dusk Fell</h2>
+          <div class="victory-stats victory-perf-grid" aria-label="Failure simulation results">
+            <div class="vstat">
+              <span class="vstat-label">COLLECTORS</span>
+              <span id="fail-collectors" class="vstat-value">0 / 0</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">TIME LIMIT</span>
+              <span id="fail-time-limit" class="vstat-value">03:00</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">ILLUM TIME</span>
+              <span id="fail-illum-time" class="vstat-value">0.0s</span>
+            </div>
+            <div class="vstat">
+              <span class="vstat-label">ACCURACY</span>
+              <span id="fail-accuracy" class="vstat-value">0%</span>
+            </div>
+          </div>
+          <p id="gameover-note" class="victory-note">
+            Daylight faded before every warp collector locked. Align mirrors faster or hold moving collectors with Space.
+          </p>
+          <div class="modal-stack">
+            <button id="btn-fail-retry" class="primary-brass-btn">Retry Stage</button>
+            <div class="dual-row">
+              <button id="btn-fail-stages" class="secondary-brass-btn">Stages</button>
+              <button id="btn-fail-menu" class="secondary-brass-btn">Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- SETTINGS MODAL -->
       <section id="overlay-settings" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
         <div class="modal-panel modal-compact">

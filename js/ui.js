@@ -79,6 +79,14 @@
       });
       click('btn-victory-stages', () => { this.closeModal('overlay-victory'); this.openStages(); });
 
+      // Game Over / Dusk failure modal
+      click('btn-fail-retry', () => {
+        this.closeModal('overlay-gameover');
+        this.game.loadStage(this.game.stageIndex);
+      });
+      click('btn-fail-stages', () => { this.closeModal('overlay-gameover'); this.openStages(); });
+      click('btn-fail-menu', () => { this.closeModal('overlay-gameover'); this.game.returnToTitle(); });
+
       // Close buttons
       click('btn-close-stages', () => this.closeModal('overlay-stages'));
       click('btn-close-settings', () => this.closeModal('overlay-settings'));
@@ -200,7 +208,7 @@
         vp.classList.add('scene-flash');
       }
       $('overlay-title').classList.toggle('hidden', mode !== 'title');
-      const inPlay = mode === 'playing' || mode === 'sandbox' || mode === 'paused' || mode === 'victory';
+      const inPlay = mode === 'playing' || mode === 'sandbox' || mode === 'paused' || mode === 'victory' || mode === 'gameover';
       $('hud-top').classList.toggle('hidden', !inPlay);
       $('hud-bottom').classList.toggle('hidden', !inPlay);
       $('hud-hint-banner').classList.toggle('hidden', mode !== 'playing' && mode !== 'sandbox');
@@ -215,6 +223,7 @@
       if (mode === 'title') {
         this.closeModal('overlay-pause');
         this.closeModal('overlay-victory');
+        this.closeModal('overlay-gameover');
         this.updateTitleProgress();
       }
     }
@@ -428,7 +437,10 @@
         }
       }
 
-      $('hud-timer').textContent = formatTime(g.elapsedTime);
+      const timerEl = $('hud-timer');
+      timerEl.textContent = formatTime(g.elapsedTime);
+      const limitSec = (g.currentStage && g.currentStage.timeLimitSec) || 180;
+      timerEl.classList.toggle('timer-warning', g.mode === 'playing' && (limitSec - g.elapsedTime) <= 15 && (limitSec - g.elapsedTime) >= 0);
       $('hud-moves').textContent = String(g.moves || 0);
 
       // Simulation day clock & average collector illumination %
@@ -534,6 +546,18 @@
       const isLast = this.game.stageIndex >= LH.Levels.STAGES.length - 1;
       $('btn-next-stage').textContent = isLast ? 'Open Free Atelier' : 'Next Tapestry';
       this.openModal('overlay-victory');
+    }
+
+    showGameOver(stage, limitSec, lockedCount, totalNodes, summary) {
+      $('gameover-heading').textContent = `${stage.title} — Dusk Fell`;
+      $('fail-collectors').textContent = `${lockedCount} / ${totalNodes}`;
+      $('fail-time-limit').textContent = formatTime(limitSec);
+      $('fail-illum-time').textContent = `${(summary ? summary.totalIllumSec : 0).toFixed(1)}s`;
+      $('fail-accuracy').textContent = `${summary ? summary.trackingAccuracyPct : 0}%`;
+      $('gameover-note').textContent = lockedCount === 0
+        ? 'No collectors locked before dusk. Drag brass mirrors toward each spool or tap H for a chalk alignment hint.'
+        : `${lockedCount} of ${totalNodes} collectors locked before daylight faded. Press Retry for an instant fresh run!`;
+      this.openModal('overlay-gameover');
     }
 
     toast(msg) {

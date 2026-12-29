@@ -165,6 +165,7 @@
       if (LH.Audio.playSunlightActivate) LH.Audio.playSunlightActivate();
       this.empWarnedCycle = false;
       this.ui.closeModal('overlay-victory');
+      this.ui.closeModal('overlay-gameover');
       this.ui.closeModal('overlay-pause');
       this.ui.setScreen('playing');
       this.ui.updateHud();
@@ -606,9 +607,15 @@
         return;
       }
 
-      if (this.mode === 'paused' || this.mode === 'victory') return;
+      if (this.mode === 'paused' || this.mode === 'victory' || this.mode === 'gameover') return;
 
       this.elapsedTime += dt;
+      // Check fair dusk failure condition in campaign play mode
+      const limitSec = (this.currentStage && this.currentStage.timeLimitSec) || 180;
+      if (this.mode === 'playing' && this.elapsedTime >= limitSec && this.lockedCount < this.scene.nodes.length) {
+        this.triggerGameOver(limitSec);
+        return;
+      }
       if (LH.Simulation && LH.Simulation.SolarTracking) {
         this.solarState = LH.Simulation.SolarTracking.getDayState(this.elapsedTime);
       }
@@ -834,6 +841,20 @@
       LH.Storage.recordStageWin(this.saveData, this.stageIndex, st.id, stars, this.elapsedTime, this.moves);
       this.ui.updateHud();
       this.ui.showVictory(st, stars, this.elapsedTime, this.moves, this.usedHint, summary, newlyUnlocked);
+    }
+
+    triggerGameOver(limitSec) {
+      this.mode = 'gameover';
+      const st = this.currentStage;
+      const summary = (LH.Simulation && LH.Simulation.Telemetry)
+        ? LH.Simulation.Telemetry.getSummary(this.telemetry, this.trace, 0, this.usedHint)
+        : { totalIllumSec: 0, trackingAccuracyPct: 0, collectorLit: this.lockedCount, collectorTotal: this.scene.nodes.length };
+      if (LH.Audio.playFailure) LH.Audio.playFailure();
+      if (LH.Utils && LH.Utils.A11y) {
+        LH.Utils.A11y.announce(`Dusk fell on ${st.title}. ${this.lockedCount} of ${this.scene.nodes.length} collectors locked.`);
+      }
+      this.ui.updateHud();
+      this.ui.showGameOver(st, limitSec, this.lockedCount, this.scene.nodes.length, summary);
     }
 
     render() {

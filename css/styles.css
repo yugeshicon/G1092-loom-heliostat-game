@@ -1201,6 +1201,20 @@ html, body {
   border-color: rgba(255, 224, 146, 0.75);
 }
 
+.gameover-panel {
+  border-color: rgba(194, 65, 75, 0.78);
+  box-shadow: var(--shadow-deep), 0 0 36px rgba(156, 45, 53, 0.28);
+}
+
+.fail-eyebrow {
+  color: #f0959d;
+}
+
+.timer-warning {
+  color: #ff8f98 !important;
+  animation: emp-pulse 0.65s ease-in-out infinite alternate;
+}
+
 .victory-stars {
   display: flex;
   justify-content: center;
