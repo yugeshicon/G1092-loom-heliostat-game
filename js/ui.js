@@ -465,6 +465,11 @@
         $('solar-hold-label').textContent = g.sunHeld ? 'Resume Sun' : 'Hold Sun';
       }
 
+      // Refresh Phase 14 collapsible HUD telemetry drawer
+      if (LH.UIComponents && LH.UIComponents.HudTelemetry) {
+        LH.UIComponents.HudTelemetry.update(g);
+      }
+
       // Objective ribbon text (progressively teaches Level 1 mechanics step-by-step!)
       const objEl = $('hud-objective-text');
       if (objEl) {

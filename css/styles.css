@@ -315,6 +315,136 @@ html, body {
 }
 
 /* ============================================================================
+   PHASE 14: Collapsible Textile-Inspired Telemetry Drawer
+   ============================================================================ */
+
+.telemetry-drawer {
+  position: absolute;
+  top: 64px;
+  right: 14px;
+  z-index: 24;
+  width: 228px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(20, 60, 66, 0.94) 0%, rgba(36, 22, 15, 0.96) 100%);
+  border: 1px solid rgba(209, 169, 78, 0.6);
+  border-right: 3px solid var(--textile-red);
+  box-shadow: var(--shadow-plate);
+  backdrop-filter: blur(6px);
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.telemetry-drawer.drawer-open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(209, 169, 78, 0.25);
+}
+
+.tel-heading {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-bright);
+  letter-spacing: 0.06em;
+}
+
+.tel-close { width: 24px; height: 24px; font-size: 11px; }
+
+.tel-section {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(209, 169, 78, 0.14);
+}
+.tel-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.tel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--cream-muted);
+  margin-bottom: 4px;
+}
+
+.tel-val {
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+}
+.tel-warn { color: #ff9da5; }
+
+.tel-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--copper-bright);
+  margin-bottom: 5px;
+}
+
+.tel-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tel-chip {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgba(13, 40, 45, 0.85);
+  border: 1px solid rgba(209, 169, 78, 0.3);
+  color: var(--cream);
+}
+.tel-chip-sel { border-color: var(--sunlight); color: var(--sunlight); }
+
+.tel-bar-list { display: flex; flex-direction: column; gap: 4px; }
+.tel-bar-row { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+.tel-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.tel-id { width: 22px; color: var(--cream-muted); font-weight: 600; }
+.tel-mini-track { flex: 1; height: 5px; border-radius: 999px; background: rgba(13, 40, 45, 0.9); overflow: hidden; }
+.tel-mini-fill { height: 100%; border-radius: 999px; transition: width 140ms ease; }
+.tel-pct { width: 28px; text-align: right; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+
+.tel-shuttle-gauge {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(13, 40, 45, 0.9);
+  border: 1px solid rgba(209, 169, 78, 0.3);
+  margin-top: 4px;
+}
+.tel-shuttle-dot {
+  position: absolute;
+  top: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sunlight-warm);
+  border: 1px solid var(--walnut-deep);
+  transform: translateX(-50%);
+}
+
+.tel-obj-list { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--cream-muted); }
+.tel-obj.done { color: #7bf0c1; }
+.tel-muted { font-size: 10.5px; color: var(--cream-muted); opacity: 0.7; }
+
+/* ============================================================================
    BUTTONS & INPUTS (Victorian Brass, Copper, Walnut & Textile Red Controls)
    ============================================================================ */
 
