@@ -87,6 +87,15 @@ html, body {
   background: var(--walnut-deep);
 }
 
+.loom-viewport.scene-flash {
+  animation: shutter-fade 360ms ease-out;
+}
+
+@keyframes shutter-fade {
+  from { filter: brightness(0.72) contrast(1.04); }
+  to { filter: brightness(1) contrast(1); }
+}
+
 #game-canvas {
   display: block;
   width: 100%;

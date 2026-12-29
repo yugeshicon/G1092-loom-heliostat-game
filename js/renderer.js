@@ -132,9 +132,14 @@
       ctx.fillStyle = outerGrad;
       ctx.fillRect(0, 0, this.viewW, this.viewH);
 
-      // Transform into logical 1280x800 loom space
+      // Transform into logical 1280x800 loom space (+ subtle mechanical vibration when triggered)
       ctx.translate(this.offsetX, this.offsetY);
       ctx.scale(this.scale, this.scale);
+      if (state.shakeAmount && state.shakeAmount > 0.05 && quality !== 'low') {
+        const sx = Math.sin(t * 74) * state.shakeAmount;
+        const sy = Math.cos(t * 62) * state.shakeAmount * 0.7;
+        ctx.translate(sx, sy);
+      }
 
       this.drawLoomBackground(ctx, state, quality);
       if (LH.LoftEnvironment) {
@@ -198,13 +203,20 @@
         this.drawRelayBadges(ctx, state.relayTelemetry.relayLinks, t);
       }
 
+      // Collect active illuminated optic IDs for glowing mirror surface sheen
+      const activeOpticIds = new Set();
+      for (let i = 0; i < trace.hits.length; i++) {
+        if (trace.hits[i].opticId) activeOpticIds.add(trace.hits[i].opticId);
+      }
+
       // Interactive optics
       for (let i = 0; i < optics.length; i++) {
         const op = optics[i];
         const isSel = state.selectedId === op.id;
         const isHov = state.hoverId === op.id;
-        if (op.type === 'mirror') this.drawMirror(ctx, op, isSel, isHov, showGuides);
-        else if (op.type === 'splitter') this.drawSplitter(ctx, op, isSel, isHov, showGuides);
+        const isLit = activeOpticIds.has(op.id);
+        if (op.type === 'mirror') this.drawMirror(ctx, op, isSel, isHov, showGuides, isLit);
+        else if (op.type === 'splitter') this.drawSplitter(ctx, op, isSel, isHov, showGuides, isLit);
         else if (op.type === 'prism') this.drawPrism(ctx, op, isSel, isHov, trace.activePrismIds.has(op.id), t, showGuides);
         else if (op.type === 'filter') this.drawFilter(ctx, op, isSel, isHov, showGuides);
         else if (op.type === 'pillar') this.drawPillar(ctx, op);
@@ -233,14 +245,21 @@
         this.drawSandboxGhost(ctx, state.sandboxTool, state.pointerBoard.x, state.pointerBoard.y);
       }
 
-      // Subtle atmospheric EMP shockwave ripple on discharge
+      // Subtle dual-ring atmospheric EMP shockwave ripple on discharge
       if (state.empState && state.empState.pulseWave > 0.01) {
         const w = 1 - state.empState.pulseWave;
         ctx.save();
-        ctx.strokeStyle = `rgba(194, 65, 75, ${(state.empState.pulseWave * 0.65).toFixed(3)})`;
+        ctx.fillStyle = `rgba(156, 45, 53, ${(state.empState.pulseWave * 0.1).toFixed(3)})`;
+        ctx.fillRect(PAD, PAD, BW - PAD * 2, BH - PAD * 2);
+        ctx.strokeStyle = `rgba(194, 65, 75, ${(state.empState.pulseWave * 0.7).toFixed(3)})`;
         ctx.lineWidth = 4 + w * 10;
         ctx.beginPath();
         ctx.arc(BW * 0.5, BH * 0.5, 40 + w * 760, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(240, 210, 133, ${(state.empState.pulseWave * 0.48).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(BW * 0.5, BH * 0.5, 16 + w * 680, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -686,13 +705,21 @@
       }
     }
 
-    drawMirror(ctx, op, isSel, isHov, showGuides) {
+    drawMirror(ctx, op, isSel, isHov, showGuides, isLit) {
       const hl = op.halfLen || LH.OPTIC_RADIUS.mirror;
       this.drawOpticGimbal(ctx, op.x, op.y, hl, op.angle, isSel, isHov, showGuides);
 
       ctx.save();
       ctx.translate(op.x, op.y);
       ctx.rotate(M.degToRad(op.angle));
+
+      // Radiant specular sheen glow when mirror is actively catching sunlight
+      if (isLit) {
+        ctx.fillStyle = 'rgba(255, 242, 198, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hl + 6, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Pedestal shadow ring
       ctx.fillStyle = 'rgba(4, 7, 13, 0.45)';
@@ -746,13 +773,20 @@
       ctx.restore();
     }
 
-    drawSplitter(ctx, op, isSel, isHov, showGuides) {
+    drawSplitter(ctx, op, isSel, isHov, showGuides, isLit) {
       const hl = op.halfLen || LH.OPTIC_RADIUS.splitter;
       this.drawOpticGimbal(ctx, op.x, op.y, hl, op.angle, isSel, isHov, showGuides);
 
       ctx.save();
       ctx.translate(op.x, op.y);
       ctx.rotate(M.degToRad(op.angle));
+
+      if (isLit) {
+        ctx.fillStyle = 'rgba(92, 229, 255, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hl + 6, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Translucent cyan-silver dichroic crystal blade
       ctx.fillStyle = 'rgba(110, 224, 255, 0.32)';

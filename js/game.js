@@ -73,6 +73,7 @@
       this.pointerInBoard = false;
 
       this.animTime = 0;
+      this.shakeAmount = 0;
       this.winDelay = -1;
       this.lastFrame = 0;
       this.ui = null;
@@ -590,6 +591,9 @@
 
     update(dt) {
       this.animTime += dt;
+      if (this.shakeAmount > 0) {
+        this.shakeAmount = Math.max(0, this.shakeAmount - dt * 11.5);
+      }
       this.particles.update(dt);
 
       // Gentle living animation behind the title screen
@@ -640,6 +644,7 @@
           LH.Audio.playEmpWarning();
         }
         if (ee.fired) {
+          this.shakeAmount = 3.2;
           if (ee.lockedId) {
             const lbl = LH.Simulation.EmpSystem.getSwitchLabel(ee.lockedId);
             const msg = `EMP Pulse! ${lbl} switch locked for ${LH.Simulation.EmpSystem.LOCK_DURATION_SEC}s.`;
@@ -771,10 +776,22 @@
         }
       }
 
+      // Subtle ambient sparks where live sunlight bounces off active optics
+      if (this.settings.quality !== 'low' && this.trace && this.trace.hits) {
+        for (let i = 0; i < this.trace.hits.length; i++) {
+          const h = this.trace.hits[i];
+          if (h.opticId && h.transmission === 'success' && Math.random() < dt * 2.2) {
+            const col = LH.COLORS[h.color] || LH.COLORS[7];
+            this.particles.emitSubtleSpark(h.x, h.y, col.core);
+          }
+        }
+      }
+
       // Campaign victory trigger (with brief resonant celebration beat)
       if (this.mode === 'playing' && nodes.length > 0 && locked === nodes.length) {
         if (this.winDelay < 0) {
           this.winDelay = 0.55;
+          this.shakeAmount = 2.2;
           this.particles.emitVictorySilk();
           LH.Audio.playVictory();
         } else {
@@ -838,6 +855,7 @@
         illumState: this.illumState,
         shuttleSync: this.shuttleSync,
         empState: this.empState,
+        shakeAmount: this.shakeAmount,
         sunHeld: this.sunHeld,
         sandboxTool: this.sandboxTool,
         pointerBoard: this.pointerBoard,

@@ -193,6 +193,12 @@
     }
 
     setScreen(mode) {
+      const vp = $('loom-viewport');
+      if (vp) {
+        vp.classList.remove('scene-flash');
+        void vp.offsetWidth;
+        vp.classList.add('scene-flash');
+      }
       $('overlay-title').classList.toggle('hidden', mode !== 'title');
       const inPlay = mode === 'playing' || mode === 'sandbox' || mode === 'paused' || mode === 'victory';
       $('hud-top').classList.toggle('hidden', !inPlay);
